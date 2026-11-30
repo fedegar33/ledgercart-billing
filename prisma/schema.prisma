@@ -37,14 +37,25 @@ model OrderItem {
 }
 
 model Invoice {
-  id            String    @id @default(cuid())
-  invoiceNumber String    @unique
-  orderId       String    @unique
-  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  status        String    @default("DRAFT")
+  id            String                     @id @default(cuid())
+  invoiceNumber String                     @unique
+  orderId       String                     @unique
+  order         Order                      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status        String                     @default("DRAFT")
   subtotalCents Int
   discountCents Int
   taxCents      Int
   totalCents    Int
   issuedAt      DateTime?
+  adjustments   ReconciliationAdjustment[]
+}
+
+model ReconciliationAdjustment {
+  id             String   @id @default(cuid())
+  invoiceId      String
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amountCents    Int
+  reason         String
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
 }
