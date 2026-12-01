@@ -44,8 +44,8 @@ export async function reconcileAllInvoices(db: PrismaClient) {
       data: {
         invoiceId: invoice.id,
         amountCents: delta,
-        reason: `Canonical rounding (${invoice.totalCents}c -> ${canonical.totalCents}c)`,
-        idempotencyKey: `reconcile:${invoice.id}:${invoice.totalCents}:${canonical.totalCents}`,
+        reason: "Canonical rounding reconciliation",
+        idempotencyKey: `reconcile:${invoice.id}`,
       },
     });
     adjusted.push(order.id);
