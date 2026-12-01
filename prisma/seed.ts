@@ -44,8 +44,8 @@ interface SeedOrderDefinition {
 
 const ORDERS: SeedOrderDefinition[] = [
   {
-    id: "ORD-1001",
-    invoiceNumber: "INV-1001",
+    id: "A01",
+    invoiceNumber: "INV-A01",
     customerEmail: "ap@northwindsupply.com",
     status: "ISSUED",
     discountPercent: 10,
@@ -55,8 +55,8 @@ const ORDERS: SeedOrderDefinition[] = [
     items: [{ sku: "LC-1001", quantity: 2 }],
   },
   {
-    id: "ORD-1002",
-    invoiceNumber: "INV-1002",
+    id: "A02",
+    invoiceNumber: "INV-A02",
     customerEmail: "procurement@harborretail.io",
     status: "PENDING",
     discountPercent: 0,
@@ -69,8 +69,8 @@ const ORDERS: SeedOrderDefinition[] = [
     ],
   },
   {
-    id: "ORD-1003",
-    invoiceNumber: "INV-1003",
+    id: "A03",
+    invoiceNumber: "INV-A03",
     customerEmail: "billing@meridianmarket.co",
     status: "DRAFT",
     discountPercent: 20,
@@ -80,8 +80,8 @@ const ORDERS: SeedOrderDefinition[] = [
     items: [{ sku: "LC-1004", quantity: 4 }],
   },
   {
-    id: "ORD-1004",
-    invoiceNumber: "INV-1004",
+    id: "A04",
+    invoiceNumber: "INV-A04",
     customerEmail: "finance@cedarlogistics.com",
     status: "ISSUED",
     discountPercent: 15,
@@ -95,8 +95,8 @@ const ORDERS: SeedOrderDefinition[] = [
     ],
   },
   {
-    id: "ORD-1005",
-    invoiceNumber: "INV-1005",
+    id: "A05",
+    invoiceNumber: "INV-A05",
     customerEmail: "ops@pinecrestgoods.com",
     status: "ISSUED",
     discountPercent: 15,
@@ -110,8 +110,8 @@ const ORDERS: SeedOrderDefinition[] = [
     ],
   },
   {
-    id: "ORD-1006",
-    invoiceNumber: "INV-1006",
+    id: "A06",
+    invoiceNumber: "INV-A06",
     customerEmail: "accounts@vervecoffee.com",
     status: "PENDING",
     discountPercent: 12.5,
@@ -124,8 +124,8 @@ const ORDERS: SeedOrderDefinition[] = [
     ],
   },
   {
-    id: "ORD-1007",
-    invoiceNumber: "INV-1007",
+    id: "A07",
+    invoiceNumber: "INV-A07",
     customerEmail: "warehouse@ridgewayparts.net",
     status: "DRAFT",
     discountPercent: 15,
@@ -139,8 +139,8 @@ const ORDERS: SeedOrderDefinition[] = [
     ],
   },
   {
-    id: "ORD-1008",
-    invoiceNumber: "INV-1008",
+    id: "A08",
+    invoiceNumber: "INV-A08",
     customerEmail: "ap@summitgrocer.org",
     status: "ISSUED",
     discountPercent: 7,

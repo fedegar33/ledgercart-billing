@@ -25,9 +25,9 @@ async function generateNextOrderId(): Promise<string> {
     select: { id: true },
   });
 
-  let maxNum = 1000;
+  let maxNum = 0;
   for (const order of existingOrders) {
-    const match = /^ORD-(\d+)$/.exec(order.id);
+    const match = /^A(\d+)$/.exec(order.id);
     if (match) {
       const parsed = Number.parseInt(match[1], 10);
       if (parsed > maxNum) {
@@ -36,7 +36,7 @@ async function generateNextOrderId(): Promise<string> {
     }
   }
 
-  return `ORD-${maxNum + 1}`;
+  return `A${String(maxNum + 1).padStart(2, "0")}`;
 }
 
 export async function GET() {

@@ -1,0 +1,11 @@
+.next
+out
+build
+node_modules
+package-lock.json
+next-env.d.ts
+prisma/dev.db
+prisma/dev.db-journal
+.agent
+.agents
+.impeccable

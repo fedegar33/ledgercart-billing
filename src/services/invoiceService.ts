@@ -22,10 +22,6 @@ export function buildInvoiceAmounts(
 }
 
 function deriveInvoiceNumber(orderId: string): string {
-  const numericSuffix = orderId.replace(/^ORD-/, "");
-  if (numericSuffix && numericSuffix !== orderId) {
-    return `INV-${numericSuffix}`;
-  }
   return `INV-${orderId}`;
 }
 

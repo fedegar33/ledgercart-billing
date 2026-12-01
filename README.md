@@ -23,6 +23,7 @@ npm run dev
 - `npm run dev` — start the Next.js development server
 - `npm run build` — build the production bundle
 - `npm test` — execute Vitest suites
+- `npm run db:generate` — regenerate the Prisma Client types
 - `npm run db:push` — push the Prisma schema to SQLite
 - `npm run db:seed` — seed the catalog, orders, and invoices
 - `npm run db:reset` — reset the SQLite database and re-run the seed script

@@ -5,7 +5,7 @@ import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 
 export async function GET(
   _request: Request,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await context.params;
@@ -30,14 +30,14 @@ export async function GET(
     if (!order) {
       return NextResponse.json(
         { error: `Order not found: ${id}` },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     const totals = calculateOrderApiTotals(
       order.items,
       order.discountPercent,
-      order.taxRatePercent
+      order.taxRatePercent,
     );
     const webhook = buildOrderWebhookPayload(order, totals);
 
@@ -59,7 +59,7 @@ export async function GET(
     console.error("Failed to fetch order detail:", error);
     return NextResponse.json(
       { error: "Failed to fetch order detail" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
