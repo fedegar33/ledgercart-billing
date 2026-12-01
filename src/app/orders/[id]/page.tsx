@@ -15,6 +15,7 @@ import { formatCents, formatDateTime } from "@/lib/formatters/currency";
 import { CartSummary } from "@/components/CartSummary";
 import { OrderApiPreview } from "@/components/OrderApiPreview";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -312,21 +313,21 @@ export default async function OrderDetailPage({
                 </div>
 
                 {order.invoice.adjustments.length > 0 ? (() => {
-                  const adjTotal = order.invoice.adjustments.reduce((s, a) => s + a.amountCents, 0);
+                  const adjTotal = order.invoice.adjustments.reduce(
+                    (s, a) => s + a.amountCents,
+                    0
+                  );
                   const netTotal = order.invoice.totalCents + adjTotal;
                   return (
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 text-xs">
-                      <div className="flex items-center justify-between font-medium text-emerald-900">
-                        <span>Reconciliation Adjustment</span>
-                        <span className="font-mono">
-                          {adjTotal > 0 ? "+" : ""}{formatCents(adjTotal)} ({adjTotal}c)
-                        </span>
-                      </div>
-                      <div className="mt-1 flex items-center justify-between font-mono text-emerald-950">
-                        <span>Reconciled Net Total</span>
-                        <span className="font-semibold">{formatCents(netTotal)} ({netTotal}c)</span>
-                      </div>
-                    </div>
+                    <Alert variant="success">
+                      <AlertTitle>
+                        Reconciliation Adjustment: {adjTotal > 0 ? "+" : ""}
+                        {formatCents(adjTotal)} ({adjTotal}c)
+                      </AlertTitle>
+                      <AlertDescription>
+                        Reconciled Net Total: {formatCents(netTotal)} ({netTotal}c)
+                      </AlertDescription>
+                    </Alert>
                   );
                 })() : null}
 

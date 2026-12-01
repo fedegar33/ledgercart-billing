@@ -28,7 +28,7 @@ describe("Pricing reconciliation & immutability", () => {
       const cart = calculateCartDisplay(c.items, c.disc, c.tax);
       const api = calculateOrderApiTotals(c.items, c.disc, c.tax);
       const inv = buildInvoiceAmounts(c.items, c.disc, c.tax);
-      const webhook = buildOrderWebhookPayload({ id: "ORD-TEST", status: "DRAFT" }, api);
+      const webhook = buildOrderWebhookPayload({ id: "A99", status: "DRAFT" }, api);
 
       expect(canonical.totalCents).toBe(c.expected);
       expect(cart.totalCents).toBe(canonical.totalCents);
@@ -45,10 +45,10 @@ describe("Pricing reconciliation & immutability", () => {
     });
 
     const immutableOriginals: Record<string, number> = {
-      "ORD-1001": 1980,
-      "ORD-1004": 1400,
-      "ORD-1005": 920,
-      "ORD-1008": 4051,
+      A01: 1980,
+      A04: 1400,
+      A05: 920,
+      A08: 4051,
     };
 
     for (const order of orders) {
