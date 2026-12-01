@@ -66,8 +66,7 @@ describe("Pricing reconciliation & immutability", () => {
     }
 
     const rerun = await reconcileAllInvoices(prisma);
-    expect(rerun.updatedMutable).toBe(0);
-    expect(rerun.adjustedIssued).toBe(0);
-    expect(rerun.unchanged).toBe(orders.length);
+    expect(rerun.updated).toEqual([]);
+    expect(rerun.adjusted).toEqual([]);
   });
 });

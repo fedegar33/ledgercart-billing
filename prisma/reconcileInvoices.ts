@@ -3,16 +3,12 @@ import { calculateCanonicalTotals } from "../src/lib/pricing/canonicalPricing";
 
 export async function reconcileAllInvoices(db: PrismaClient) {
   const orders = await db.order.findMany({
-    include: {
-      items: true,
-      invoice: { include: { adjustments: true } },
-    },
+    include: { items: true, invoice: { include: { adjustments: true } } },
     orderBy: { id: "asc" },
   });
 
-  let updatedMutable = 0;
-  let adjustedIssued = 0;
-  let unchanged = 0;
+  const updated: string[] = [];
+  const adjusted: string[] = [];
 
   for (const order of orders) {
     const invoice = order.invoice;
@@ -24,33 +20,38 @@ export async function reconcileAllInvoices(db: PrismaClient) {
       order.taxRatePercent
     );
 
-    if (invoice.status === "DRAFT" || invoice.status === "PENDING") {
-      if (invoice.totalCents === canonical.totalCents && invoice.taxCents === canonical.taxCents && invoice.discountCents === canonical.discountCents) {
-        unchanged++;
-        continue;
+    if (invoice.status !== "ISSUED") {
+      const hasDiff =
+        invoice.discountCents !== canonical.discountCents ||
+        invoice.taxCents !== canonical.taxCents ||
+        invoice.totalCents !== canonical.totalCents;
+
+      if (hasDiff) {
+        await db.invoice.update({ where: { id: invoice.id }, data: canonical });
+        updated.push(order.id);
       }
-      await db.invoice.update({ where: { id: invoice.id }, data: canonical });
-      updatedMutable++;
-    } else if (invoice.status === "ISSUED") {
-      const existingAdj = invoice.adjustments.reduce((s, a) => s + a.amountCents, 0);
-      const delta = canonical.totalCents - (invoice.totalCents + existingAdj);
-      if (delta === 0) {
-        unchanged++;
-        continue;
-      }
-      await db.reconciliationAdjustment.create({
-        data: {
-          invoiceId: invoice.id,
-          amountCents: delta,
-          reason: `Canonical rounding reconciliation (${invoice.totalCents}c -> ${canonical.totalCents}c)`,
-          idempotencyKey: `reconcile:${invoice.id}:${invoice.totalCents}:${canonical.totalCents}`,
-        },
-      });
-      adjustedIssued++;
+      continue;
     }
+
+    const existingAdj = invoice.adjustments.reduce(
+      (sum, a) => sum + a.amountCents,
+      0
+    );
+    const delta = canonical.totalCents - (invoice.totalCents + existingAdj);
+    if (delta === 0) continue;
+
+    await db.reconciliationAdjustment.create({
+      data: {
+        invoiceId: invoice.id,
+        amountCents: delta,
+        reason: `Canonical rounding (${invoice.totalCents}c -> ${canonical.totalCents}c)`,
+        idempotencyKey: `reconcile:${invoice.id}:${invoice.totalCents}:${canonical.totalCents}`,
+      },
+    });
+    adjusted.push(order.id);
   }
 
-  return { inspected: orders.length, updatedMutable, adjustedIssued, unchanged };
+  return { updated, adjusted };
 }
 
 if (process.argv[1]?.endsWith("reconcileInvoices.ts")) {
