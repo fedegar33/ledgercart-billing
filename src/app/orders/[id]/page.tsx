@@ -231,7 +231,7 @@ export default async function OrderDetailPage({
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 min-[1000px]:grid-cols-3 min-[1000px]:gap-5">
         <CartSummary
           items={cartItems}
           discountPercent={order.discountPercent}

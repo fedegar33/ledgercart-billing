@@ -5,7 +5,7 @@ describe("buildOrderWebhookPayload", () => {
   it("serializes required webhook contract fields with integer cents", () => {
     const timestamp = new Date("2026-11-20T12:00:00.000Z");
     const payload = buildOrderWebhookPayload(
-      { id: "ORD-1001", status: "ISSUED" },
+      { id: "A01", status: "ISSUED" },
       {
         subtotalCents: 2000,
         discountCents: 200,
@@ -28,7 +28,7 @@ describe("buildOrderWebhookPayload", () => {
     ]);
 
     expect(payload.event).toBe("order.calculated");
-    expect(payload.orderId).toBe("ORD-1001");
+    expect(payload.orderId).toBe("A01");
     expect(payload.status).toBe("ISSUED");
     expect(payload.currency).toBe("USD");
     expect(payload.timestamp).toBe("2026-11-20T12:00:00.000Z");
@@ -47,7 +47,7 @@ describe("buildOrderWebhookPayload", () => {
   it("rejects non-integer cent totals", () => {
     expect(() =>
       buildOrderWebhookPayload(
-        { id: "ORD-1009", status: "DRAFT" },
+        { id: "A09", status: "DRAFT" },
         {
           subtotalCents: 1000,
           discountCents: 100,

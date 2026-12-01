@@ -49,7 +49,7 @@ Single-screen auditability across three independent billing surfaces on every or
 ## Evidence on Hand
 
 - Seeded SQLite catalog of 19 point-of-sale and fulfillment hardware/supply products (`prisma/seed.ts`).
-- 8 seeded orders (`ORD-1001` through `ORD-1008`) spanning `DRAFT`, `PENDING`, and `ISSUED` statuses with corresponding stored invoices (`INV-1001` through `INV-1008`).
+- 8 seeded orders (`A01` through `A08`) spanning `DRAFT`, `PENDING`, and `ISSUED` statuses with corresponding stored invoices (`INV-A01` through `INV-A08`).
 - Automated Vitest suites verifying webhook integer-cent contract (`tests/webhookContract.test.ts`) and order pricing (`tests/orderPricing.test.ts`).
 - **Absences:** No external customer testimonials, production revenue benchmarks, live payment processor credentials, or custom brand photography exist; future work must not fabricate them.
 
