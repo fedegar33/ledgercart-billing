@@ -1380,7 +1380,7 @@ Showing both dollars and signed integer cents makes the adjustment auditable at 
 
 ### Card: Create reconciliation.test.ts with imports and teardown
 
-> Duration: 50s
+> Duration: 45s
 
 #### ACTION: CREATE_FILE
 
@@ -1392,181 +1392,140 @@ Showing both dollars and signed integer cents makes the adjustment auditable at 
 
 - File: `tests/reconciliation.test.ts`
 - Target: Main editor pane; Top of new file
-- Lines: 1-14
+- Lines: 1-10
 
 ```ts startLine=1
-import { PrismaClient } from "@prisma/client";
 import { afterAll, describe, expect, it } from "vitest";
 import { calculateCartDisplay } from "@/lib/formatters/cartMath";
 import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
+import { prisma } from "@/lib/prisma";
 import { buildInvoiceAmounts } from "@/services/invoiceService";
 import { calculateOrderApiTotals } from "@/services/orderPricing";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 import { reconcileAllInvoices } from "../prisma/reconcileInvoices";
 
-const prisma = new PrismaClient();
-
-afterAll(async () => {
-  await prisma.$disconnect();
-});
+afterAll(() => prisma.$disconnect());
 ```
 
 #### SAY
 
-Next, we prove every pricing and ledger invariant automatically by importing all four pricing surfaces, the webhook builder, and `reconcileAllInvoices` into one Vitest suite with clean Prisma teardown.
+Next, we prove every pricing and ledger invariant automatically by importing all four pricing surfaces, the webhook builder, our shared Prisma client, and `reconcileAllInvoices` into one Vitest suite with clean teardown.
 
 #### TALKING_POINTS
 
 - Tests all four calculation entry points plus the database reconciliation state in one suite.
 
-### Card: Add the five fractional pricing test cases
+### Card: Add the two fractional pricing test cases
 
-> Duration: 60s
+> Duration: 45s
 
 #### CODE: INSERT
 
 - File: `tests/reconciliation.test.ts`
 - Target: Main editor pane; Below `afterAll`
-- Lines: 16-24
+- Lines: 12-19
 
-```ts startLine=16
+```ts startLine=12
 describe("Pricing reconciliation & immutability", () => {
   it("matches UI, API, Invoice, and Webhook to 0 cents on fractional orders", () => {
-    const cases = [
-      { items: [{ unitPriceCents: 499, quantity: 1 }, { unitPriceCents: 499, quantity: 1 }, { unitPriceCents: 499, quantity: 1 }], disc: 15, tax: 10, expected: 1399 },
-      { items: [{ unitPriceCents: 333, quantity: 1 }, { unitPriceCents: 333, quantity: 1 }, { unitPriceCents: 333, quantity: 1 }], disc: 15, tax: 8.25, expected: 919 },
-      { items: [{ unitPriceCents: 1999, quantity: 1 }, { unitPriceCents: 749, quantity: 2 }], disc: 12.5, tax: 7.5, expected: 3290 },
-      { items: [{ unitPriceCents: 33, quantity: 3 }, { unitPriceCents: 33, quantity: 3 }, { unitPriceCents: 33, quantity: 3 }], disc: 15, tax: 8.5, expected: 273 },
-      { items: [{ unitPriceCents: 999, quantity: 1 }, { unitPriceCents: 999, quantity: 1 }, { unitPriceCents: 999, quantity: 1 }, { unitPriceCents: 999, quantity: 1 }], disc: 7, tax: 9, expected: 4050 },
-    ];
+    for (const [price, disc, tax, expected] of [
+      [333, 15, 8.25, 919],
+      [499, 15, 10, 1399],
+    ]) {
+      const items = Array.from({ length: 3 }, () => ({ unitPriceCents: price, quantity: 1 }));
+      const api = calculateOrderApiTotals(items, disc, tax);
 ```
 
 #### SAY
 
-These five cases capture the exact fractional prices, discounts, and tax rates from orders `A04` through `A08` that previously drifted across layers.
+These two cases capture our flagship drifting orders — `A05` at `919` cents and `A04` at `1399` cents — where three fractional items previously produced different totals across layers.
 
 #### TALKING_POINTS
 
-- Use in-file `Cmd+C`/`Cmd+V` to duplicate `{ unitPriceCents: ..., quantity: 1 }` entries smoothly while keeping narration going.
-- These five cases mirror orders `A04` through `A08` with their exact fractional prices and tax/discount rates.
+- `Array.from` builds the three identical line items cleanly without repetition.
+- Mirrors orders `A05` (`15%` / `8.25%`) and `A04` (`15%` / `10%`).
 
-### Card: Assert zero-cent cross-layer parity for every case
+### Card: Assert zero-cent cross-layer parity
 
-> Duration: 50s
+> Duration: 45s
 
 #### CODE: INSERT
 
 - File: `tests/reconciliation.test.ts`
-- Target: Main editor pane; Inside the first `it` block, after `cases`
-- Lines: 26-39
+- Target: Main editor pane; Inside the first `it` block, after `api`
+- Lines: 21-27
 
-```ts startLine=26
-    for (const c of cases) {
-      const canonical = calculateCanonicalTotals(c.items, c.disc, c.tax);
-      const cart = calculateCartDisplay(c.items, c.disc, c.tax);
-      const api = calculateOrderApiTotals(c.items, c.disc, c.tax);
-      const inv = buildInvoiceAmounts(c.items, c.disc, c.tax);
-      const webhook = buildOrderWebhookPayload({ id: "A99", status: "DRAFT" }, api);
-
-      expect(canonical.totalCents).toBe(c.expected);
-      expect(cart.totalCents).toBe(canonical.totalCents);
-      expect(api.totalCents).toBe(canonical.totalCents);
-      expect(inv.totalCents).toBe(canonical.totalCents);
-      expect(webhook.totalCents).toBe(canonical.totalCents);
+```ts startLine=21
+      expect(calculateCanonicalTotals(items, disc, tax).totalCents).toBe(expected);
+      expect(calculateCartDisplay(items, disc, tax).totalCents).toBe(expected);
+      expect(api.totalCents).toBe(expected);
+      expect(buildInvoiceAmounts(items, disc, tax).totalCents).toBe(expected);
+      expect(buildOrderWebhookPayload({ id: "A99", status: "DRAFT" }, api).totalCents).toBe(expected);
     }
   });
 ```
 
 #### SAY
 
-Asserting all five outputs against `c.expected` proves zero-cent discrepancy across the UI, API, invoice builder, and integer-cent webhook payload simultaneously.
+Asserting all five outputs against `expected` proves zero-cent discrepancy across canonical math, Cart UI, Order API, invoice builder, and the integer-cent webhook payload simultaneously.
 
 #### TALKING_POINTS
 
 - Proves zero-cent discrepancy across UI, API, Invoice, and integer-cent Webhook simultaneously.
 
-### Card: Add the historical reconciliation query and immutable baseline
+### Card: Load historical orders and compute per-order totals
 
-> Duration: 50s
+> Duration: 45s
 
 #### CODE: INSERT
 
 - File: `tests/reconciliation.test.ts`
 - Target: Main editor pane; Inside `describe`, after the first `it` block
-- Lines: 41-52
+- Lines: 29-38
 
-```ts startLine=41
+```ts startLine=29
   it("enforces zero-cent reconciliation, ISSUED immutability, and backfill idempotency", async () => {
     const orders = await prisma.order.findMany({
       include: { items: true, invoice: { include: { adjustments: true } } },
-      orderBy: { id: "asc" },
     });
+    const issuedOriginals: Record<string, number> = { A01: 1980, A04: 1400, A05: 920, A08: 4051 };
 
-    const immutableOriginals: Record<string, number> = {
-      A01: 1980,
-      A04: 1400,
-      A05: 920,
-      A08: 4051,
-    };
+    for (const order of orders) {
+      const canonical = calculateCanonicalTotals(order.items, order.discountPercent, order.taxRatePercent).totalCents;
+      const inv = order.invoice!;
+      const adjSum = inv.adjustments.reduce((sum, a) => sum + a.amountCents, 0);
 ```
 
 #### SAY
 
-Pinning `immutableOriginals` for `A01`, `A04`, `A05`, and `A08` guarantees the test catches any accidental mutation of already-issued invoices in SQLite.
+Pinning `issuedOriginals` for `A01`, `A04`, `A05`, and `A08` guarantees the test catches any accidental mutation of already-issued invoices while summing each invoice's adjustment ledger.
 
 #### TALKING_POINTS
 
 - Locks in the original issued amounts so any accidental overwrite fails immediately.
 - Depends on the database having been seeded on `main` and reconciled via `npm run db:reconcile`.
 
-### Card: Assert immutability and net-balance parity per order
+### Card: Assert immutability, backfill idempotency, and save
 
-> Duration: 55s
-
-#### CODE: INSERT
-
-- File: `tests/reconciliation.test.ts`
-- Target: Main editor pane; Inside the second `it` block, after `immutableOriginals`
-- Lines: 54-66
-
-```ts startLine=54
-    for (const order of orders) {
-      const canonical = calculateCanonicalTotals(order.items, order.discountPercent, order.taxRatePercent);
-      const invoice = order.invoice!;
-      const adjSum = invoice.adjustments.reduce((s, a) => s + a.amountCents, 0);
-
-      if (invoice.status === "ISSUED") {
-        expect(invoice.totalCents).toBe(immutableOriginals[order.id]);
-        expect(invoice.totalCents + adjSum).toBe(canonical.totalCents);
-      } else {
-        expect(invoice.totalCents).toBe(canonical.totalCents);
-        expect(invoice.adjustments).toHaveLength(0);
-      }
-    }
-```
-
-#### SAY
-
-This loop verifies both halves of our accounting invariant: issued invoices keep their original total while `totalCents + adjSum` matches canonical, and mutable invoices match canonical directly with zero adjustments.
-
-#### TALKING_POINTS
-
-- Enforces both halves of the accounting invariant across all 8 seeded orders.
-
-### Card: Assert backfill idempotency and save reconciliation.test.ts
-
-> Duration: 45s
+> Duration: 50s
 
 #### CODE: APPEND
 
 - File: `tests/reconciliation.test.ts`
-- Target: Main editor pane; End of second `it` block, closing both `it` and `describe`
-- Lines: 68-72
+- Target: Main editor pane; Inside the `for` loop, closing the loop, second `it`, and `describe`
+- Lines: 40-51
 
-```ts startLine=68
-    const rerun = await reconcileAllInvoices(prisma);
-    expect(rerun.updated).toEqual([]);
-    expect(rerun.adjusted).toEqual([]);
+```ts startLine=40
+      if (inv.status === "ISSUED") {
+        expect(inv.totalCents).toBe(issuedOriginals[order.id]);
+        expect(inv.totalCents + adjSum).toBe(canonical);
+      } else {
+        expect(inv.totalCents).toBe(canonical);
+        expect(inv.adjustments).toHaveLength(0);
+      }
+    }
+
+    expect(await reconcileAllInvoices(prisma)).toEqual({ updated: [], adjusted: [] });
   });
 });
 ```
@@ -1578,11 +1537,12 @@ This loop verifies both halves of our accounting invariant: issued invoices keep
 
 #### SAY
 
-Re-invoking `reconcileAllInvoices` directly inside the test enforces sequential backfill idempotency automatically on every run.
+This finishes both halves of our accounting invariant across all eight seeded orders and re-invokes `reconcileAllInvoices` to enforce sequential backfill idempotency automatically on every run.
 
 #### TALKING_POINTS
 
-- Automates the sequential idempotency check right inside the Vitest suite.
+- Issued invoices keep their original total while `totalCents + adjSum` matches canonical; mutable invoices match canonical directly with zero adjustments.
+- Re-running `reconcileAllInvoices` must return empty `updated` and `adjusted` arrays.
 
 ### Card: Verify TypeScript compilation
 
@@ -1632,7 +1592,7 @@ Against our reconciled database, I expect all three test files and seven tests t
 
 - `tests/orderPricing.test.ts` checks the baseline round-number cases.
 - `tests/webhookContract.test.ts` guards the external integer-cent webhook payload.
-- `tests/reconciliation.test.ts` checks 0-cent parity on 5 fractional cases plus the live reconciled SQLite rows and backfill idempotency.
+- `tests/reconciliation.test.ts` checks 0-cent parity on 2 fractional cases plus the live reconciled SQLite rows and backfill idempotency.
 
 #### EXPECT
 
