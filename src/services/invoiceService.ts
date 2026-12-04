@@ -12,6 +12,10 @@ export interface InvoiceAmounts {
   totalCents: number;
 }
 
+/**
+ * Computes persisted invoice ledger amounts in integer cents by applying
+ * order-level discount and tax rates with floor truncation.
+ */
 export function buildInvoiceAmounts(
   items: InvoiceLineItem[],
   discountPercent: number,

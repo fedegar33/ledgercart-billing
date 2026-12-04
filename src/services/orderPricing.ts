@@ -10,6 +10,10 @@ export interface OrderApiTotals {
   totalCents: number;
 }
 
+/**
+ * Computes Order API totals in integer cents (used by /api/orders routes and
+ * webhook payloads) by rounding discount and tax per line item before summing.
+ */
 export function calculateOrderApiTotals(
   items: PricingLineItem[],
   discountPercent: number,

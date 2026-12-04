@@ -14,6 +14,10 @@ export interface CartDisplaySummary {
   totalFormatted: string;
 }
 
+/**
+ * Computes storefront cart totals in floating-point USD for checkout display
+ * (used by CartSummary) and formats each amount to two decimal places.
+ */
 export function calculateCartDisplay(
   items: CartLineItem[],
   discountPercent: number,
