@@ -13,6 +13,9 @@ export interface InvoiceAmounts {
   totalCents: number;
 }
 
+/**
+ * Computes persisted invoice ledger amounts in integer cents using canonical pricing.
+ */
 export function buildInvoiceAmounts(
   items: InvoiceLineItem[],
   discountPercent: number,

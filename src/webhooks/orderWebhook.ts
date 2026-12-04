@@ -22,6 +22,7 @@ export interface OrderWebhookPayload {
   timestamp: string;
 }
 
+/** Guards the outbound webhook contract by rejecting fractional cent values. */
 function assertIntegerCents(field: string, value: number): number {
   if (!Number.isInteger(value)) {
     throw new RangeError(`Webhook field ${field} must be an integer number of cents`);
@@ -29,6 +30,10 @@ function assertIntegerCents(field: string, value: number): number {
   return value;
 }
 
+/**
+ * Builds the outbound `order.calculated` webhook payload (USD) from API totals,
+ * enforcing integer-cent values for all monetary fields.
+ */
 export function buildOrderWebhookPayload(
   order: OrderWebhookSource,
   totals: OrderWebhookTotals,
