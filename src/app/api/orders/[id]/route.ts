@@ -19,11 +19,7 @@ export async function GET(
           },
           orderBy: { id: "asc" },
         },
-        invoice: {
-          include: {
-            adjustments: true,
-          },
-        },
+        invoice: { include: { adjustments: true } },
       },
     });
 

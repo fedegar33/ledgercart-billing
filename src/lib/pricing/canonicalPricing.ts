@@ -15,18 +15,9 @@ export function calculateCanonicalTotals(
   discountPercent: number,
   taxRatePercent: number
 ): CanonicalTotals {
-  const subtotalCents = items.reduce(
-    (sum, item) => sum + item.unitPriceCents * item.quantity,
-    0
-  );
+  const subtotalCents = items.reduce((s, i) => s + i.unitPriceCents * i.quantity, 0);
   const discountCents = Math.round((subtotalCents * discountPercent) / 100);
   const netCents = subtotalCents - discountCents;
   const taxCents = Math.round((netCents * taxRatePercent) / 100);
-
-  return {
-    subtotalCents,
-    discountCents,
-    taxCents,
-    totalCents: netCents + taxCents,
-  };
+  return { subtotalCents, discountCents, taxCents, totalCents: netCents + taxCents };
 }

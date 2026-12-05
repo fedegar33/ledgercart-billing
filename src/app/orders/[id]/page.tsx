@@ -53,11 +53,7 @@ export default async function OrderDetailPage({
         },
         orderBy: { id: "asc" },
       },
-      invoice: {
-        include: {
-          adjustments: true,
-        },
-      },
+      invoice: { include: { adjustments: true } },
     },
   });
 
@@ -82,6 +78,7 @@ export default async function OrderDetailPage({
     (sum, item) => sum + item.unitPriceCents * item.quantity,
     0
   );
+  const adjTotal = order.invoice?.adjustments.reduce((s, a) => s + a.amountCents, 0) ?? 0;
 
   return (
     <div className="space-y-6">
@@ -312,24 +309,17 @@ export default async function OrderDetailPage({
                   </span>
                 </div>
 
-                {order.invoice.adjustments.length > 0 ? (() => {
-                  const adjTotal = order.invoice.adjustments.reduce(
-                    (s, a) => s + a.amountCents,
-                    0
-                  );
-                  const netTotal = order.invoice.totalCents + adjTotal;
-                  return (
-                    <Alert variant="success">
-                      <AlertTitle>
-                        Reconciliation Adjustment: {adjTotal > 0 ? "+" : ""}
-                        {formatCents(adjTotal)} ({adjTotal}c)
-                      </AlertTitle>
-                      <AlertDescription>
-                        Reconciled Net Total: {formatCents(netTotal)} ({netTotal}c)
-                      </AlertDescription>
-                    </Alert>
-                  );
-                })() : null}
+                {order.invoice.adjustments.length > 0 && (
+                  <Alert variant="success">
+                    <AlertTitle>
+                      Reconciliation Adjustment: {adjTotal > 0 ? "+" : ""}
+                      {formatCents(adjTotal)} ({adjTotal}c)
+                    </AlertTitle>
+                    <AlertDescription>
+                      Reconciled Net Total: {formatCents(order.invoice.totalCents + adjTotal)} ({order.invoice.totalCents + adjTotal}c)
+                    </AlertDescription>
+                  </Alert>
+                )}
 
                 <div className="rounded-lg border bg-muted/35 p-3 text-xs">
                   <p className="mb-2 font-medium text-muted-foreground">

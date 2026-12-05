@@ -9,36 +9,28 @@ import { reconcileAllInvoices } from "../prisma/reconcileInvoices";
 
 afterAll(() => prisma.$disconnect());
 
-describe("Pricing reconciliation & immutability", () => {
-  it("matches UI, API, Invoice, and Webhook to 0 cents on fractional orders", () => {
-    for (const [price, disc, tax, expected] of [
-      [333, 15, 8.25, 919],
-      [499, 15, 10, 1399],
-    ]) {
-      const items = Array.from({ length: 3 }, () => ({ unitPriceCents: price, quantity: 1 }));
-      const api = calculateOrderApiTotals(items, disc, tax);
-
-      expect(calculateCanonicalTotals(items, disc, tax).totalCents).toBe(expected);
-      expect(calculateCartDisplay(items, disc, tax).totalCents).toBe(expected);
-      expect(api.totalCents).toBe(expected);
-      expect(buildInvoiceAmounts(items, disc, tax).totalCents).toBe(expected);
-      expect(buildOrderWebhookPayload({ id: "A99", status: "DRAFT" }, api).totalCents).toBe(expected);
-    }
-  });
-
-  it("enforces zero-cent reconciliation, ISSUED immutability, and backfill idempotency", async () => {
+describe("Billing reconciliation", () => {
+  it("proves 0-cent parity across all layers, ISSUED immutability, and idempotency", async () => {
     const orders = await prisma.order.findMany({
       include: { items: true, invoice: { include: { adjustments: true } } },
     });
     const issuedOriginals: Record<string, number> = { A01: 1980, A04: 1400, A05: 920, A08: 4051 };
+    const expectedDrifted: Record<string, number> = { A04: 1399, A05: 919, A06: 3290, A07: 273, A08: 4050 };
 
-    for (const order of orders) {
-      const canonical = calculateCanonicalTotals(order.items, order.discountPercent, order.taxRatePercent).totalCents;
-      const inv = order.invoice!;
-      const adjSum = inv.adjustments.reduce((sum, a) => sum + a.amountCents, 0);
+    for (const o of orders) {
+      const canonical = calculateCanonicalTotals(o.items, o.discountPercent, o.taxRatePercent).totalCents;
+      const api = calculateOrderApiTotals(o.items, o.discountPercent, o.taxRatePercent);
+      const inv = o.invoice!;
+      const adjSum = inv.adjustments.reduce((s, a) => s + a.amountCents, 0);
+
+      if (expectedDrifted[o.id]) expect(canonical).toBe(expectedDrifted[o.id]);
+      expect(calculateCartDisplay(o.items, o.discountPercent, o.taxRatePercent).totalCents).toBe(canonical);
+      expect(api.totalCents).toBe(canonical);
+      expect(buildInvoiceAmounts(o.items, o.discountPercent, o.taxRatePercent).totalCents).toBe(canonical);
+      expect(buildOrderWebhookPayload(o, api).totalCents).toBe(canonical);
 
       if (inv.status === "ISSUED") {
-        expect(inv.totalCents).toBe(issuedOriginals[order.id]);
+        expect(inv.totalCents).toBe(issuedOriginals[o.id]);
         expect(inv.totalCents + adjSum).toBe(canonical);
       } else {
         expect(inv.totalCents).toBe(canonical);
@@ -46,6 +38,6 @@ describe("Pricing reconciliation & immutability", () => {
       }
     }
 
-    expect(await reconcileAllInvoices(prisma)).toEqual({ updated: [], adjusted: [] });
+    expect(await reconcileAllInvoices()).toEqual({ updated: [], adjusted: [] });
   });
 });

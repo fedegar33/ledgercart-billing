@@ -1,11 +1,16 @@
-import {
-  calculateCanonicalTotals,
-  type CanonicalTotals,
-  type PricingLineItem,
-} from "@/lib/pricing/canonicalPricing";
+import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
 
-export type { PricingLineItem };
-export type OrderApiTotals = CanonicalTotals;
+export interface PricingLineItem {
+  unitPriceCents: number;
+  quantity: number;
+}
+
+export interface OrderApiTotals {
+  subtotalCents: number;
+  discountCents: number;
+  taxCents: number;
+  totalCents: number;
+}
 
 /**
  * Computes Order API totals in integer cents (used by /api/orders routes and
