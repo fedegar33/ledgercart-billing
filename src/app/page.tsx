@@ -8,7 +8,7 @@ import {
   Layers,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { calculateOrderApiTotals } from "@/services/orderPricing";
+import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { formatCents, formatDateTime } from "@/lib/formatters/currency";
 import { StatusBadge } from "@/components/StatusBadge";
 import { buttonVariants } from "@/components/ui/button";

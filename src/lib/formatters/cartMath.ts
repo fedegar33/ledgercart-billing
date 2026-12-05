@@ -13,10 +13,6 @@ export interface CartDisplaySummary extends CanonicalTotals {
   totalFormatted: string;
 }
 
-/**
- * Computes storefront cart totals from canonical integer-cent pricing
- * (used by CartSummary) and formats each amount as USD currency.
- */
 export function calculateCartDisplay(
   items: CartLineItem[],
   discountPercent: number,

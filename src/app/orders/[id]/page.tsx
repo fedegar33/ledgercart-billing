@@ -9,7 +9,7 @@ import {
   Percent,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { calculateOrderApiTotals } from "@/services/orderPricing";
+import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 import { formatCents, formatDateTime } from "@/lib/formatters/currency";
 import { CartSummary } from "@/components/CartSummary";

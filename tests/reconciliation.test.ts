@@ -3,7 +3,7 @@ import { calculateCartDisplay } from "@/lib/formatters/cartMath";
 import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
 import { prisma } from "@/lib/prisma";
 import { buildInvoiceAmounts } from "@/services/invoiceService";
-import { calculateOrderApiTotals } from "@/services/orderPricing";
+import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 import { reconcileAllInvoices } from "../prisma/reconcileInvoices";
 
