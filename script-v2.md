@@ -10,9 +10,9 @@
 - **Database prerequisite (critical):** Run `npm run db:reset` on `main` **before** pressing Record so `prisma/dev.db` holds the original `Math.floor` invoice totals (`A01: 1980`, `A04: 1400`, `A05: 920`, `A08: 4051`). Never run `npm run db:seed` or `npm run db:reset` after editing `src/services/invoiceService.ts`, because `prisma/seed.ts` calls `buildInvoiceAmounts`.
 - **Exact approved Goal text (confirm final Studio wording):** Combine the two approved sentences from your task brief and confirm the exact string in Studio, then paste that exact text identically into (1) a clean TextEdit note visible at recording start, (2) TaskRecorder `Task Description`, and (3) `Metadata.rtf` `Request` (never show `Metadata.rtf` on camera):
   - `Reconcile a billing application for Finance Operations where the checkout view, order API, and stored invoices disagree by 1–2 cents on discounted and taxed orders, by establishing a single source of truth for pricing and an audit-safe adjustment process. Deliver the unified billing logic, an idempotent backfill for existing records that leaves already-issued invoices untouched, updated billing views, and automated verification proving zero-cent discrepancy across all layers while keeping the external webhook contract intact.`
-- **macOS & system settings:** Everything in English (macOS, Cursor, Chrome, terminal, voice). Turn on Do Not Disturb; hide personal accounts, bookmarks, and PII. Enable `Display the time with seconds` in the menu bar clock. Place Dock on the left or right (never bottom). Reset pointer size to minimum and default black/white colors (`System Settings → Accessibility → Display → Pointer`). Keep laptop plugged in with ample disk space; use an external mouse (disable built-in trackpad if helpful) and headset mic.
-- **Required background apps:** Keep **Accessibility Inspector** running with its window closed via the red button (dot active in Dock; never Quit). Open **TaskRecorder** (3 green permissions, correct display, live green mic meter, `Used Apps` set strictly to **Cursor** and **Google Chrome**). Keep **Insightful** running if in Trial/Production.
-- **App setup before REC:** Open **Cursor** (AI autocomplete / Cursor Tab **OFF**; deterministic TypeScript IntelliSense and Prettier **ON**) and **Google Chrome** (clean/guest profile, no bookmarks bar). Size both to **Fill** (never macOS Full Screen), keep them clean/empty, and **minimize** both before clicking Start Recording. Close Studio, Slack, guides, and any unrelated windows. Keep only the TextEdit Goal note visible behind TaskRecorder.
+- **macOS & system settings:** Everything in English (macOS, Grok Build, Chrome, terminal, voice). Turn on Do Not Disturb; hide personal accounts, bookmarks, and PII. Enable `Display the time with seconds` in the menu bar clock. Place Dock on the left or right (never bottom). Reset pointer size to minimum and default black/white colors (`System Settings → Accessibility → Display → Pointer`). Keep laptop plugged in with ample disk space; use an external mouse (disable built-in trackpad if helpful) and headset mic.
+- **Required background apps:** Keep **Accessibility Inspector** running with its window closed via the red button (dot active in Dock; never Quit). Open **TaskRecorder** (3 green permissions, correct display, live green mic meter, `Used Apps` set strictly to **Grok Build** and **Google Chrome**). Keep **Insightful** running if in Trial/Production.
+- **App setup before REC:** Open **Grok Build** with `ledgercart-billing` already loaded (AI autocomplete / tab completion **OFF**; deterministic TypeScript IntelliSense and Prettier **ON**) and start `npm run dev` in the first integrated terminal tab so the app is already live on `http://localhost:3000`. Open **Google Chrome** (clean/guest profile, no bookmarks bar). Size both to **Fill** (never macOS Full Screen) and **minimize** both before clicking Start Recording. Close Studio, Slack, guides, and any unrelated windows. Keep only the TextEdit Goal note visible behind TaskRecorder.
 - **Action-first display & live pacing:** `ACTION` and `CODE` blocks appear above their associated `SAY` blocks for glanceability — this is a display convention, not an order to act silently. Read the action/code metadata (`What` + `Where`) and its `SAY` prediction together, then verbalize **What + Where** and any prediction before or during execution. Always **minimize** the current app before switching to another (no overlapping windows). Pause ~1 second after each click by speaking a brief cue before typing or clicking again. Use `File → Save` in the `top-left menu bar` instead of `Cmd+S`. Keep fixed screen anchors: `top-left menu bar`, `Explorer sidebar on the left`, `main editor pane`, `integrated terminal at the bottom`, and `Chrome address bar at the top`. If you make a small typo, do not restart — use **Notice → Explain → Correct → Verify**.
 
 ### Card: Seeded orders pricing reference
@@ -49,14 +49,14 @@
 
 Today I'm working on a **billing reconciliation task** for Finance Operations. On discounted and taxed orders, the storefront checkout summary, the order API, and stored invoices can disagree by one or two cents.
 
-I'm starting from a seeded internal billing application with orders in **draft**, **pending**, and **issued** states, plus a passing baseline test suite. I'll use **Cursor** as my main workspace for code, database schema changes, backfill scripts, and automated tests, and **Google Chrome** to inspect the live Finance Ops views before and after reconciliation.
+I'm starting from a seeded internal billing application with orders in **draft**, **pending**, and **issued** states, plus a passing baseline test suite. I'll use **Grok Build** as my main workspace for code, database schema changes, backfill scripts, and automated tests, and **Google Chrome** to inspect the live Finance Ops views before and after reconciliation.
 
 #### TALKING_POINTS
 
 - Keep the TextEdit Goal note clearly visible for the first few seconds.
 - Paraphrase naturally; do not read the Goal text word for word.
 
-### Card: Outline the workflow and switch to Cursor
+### Card: Outline the workflow and switch to Google Chrome
 
 > Duration: 40s
 
@@ -68,101 +68,16 @@ Let's get started.
 
 #### ACTION: SWITCH_APP
 
-- Target: Minimize `TextEdit`, then open `Cursor`
-- Where: TextEdit top-left minimize button, then `Cursor` icon in the Dock
+- Target: Minimize `TextEdit`, then open `Google Chrome`
+- Where: TextEdit top-left minimize button, then `Google Chrome` icon in the Dock
 
 ---
 
 ## Phase: Diagnose
 
-### Card: Open the project folder in Cursor
-
-> Duration: 30s
-
-#### ACTION: CLICK
-
-- Target: `File → Open Folder...` → select `ledgercart-billing`
-- Where: Top-left menu bar in Cursor
-
-#### SAY
-
-Loading the seeded `ledgercart-billing` repository lets us verify the passing baseline and trace each pricing layer.
-
-#### TALKING_POINTS
-
-- Wait a brief beat after opening so the Explorer sidebar on the left populates cleanly.
-
-### Card: Run the baseline test suite
-
-> Duration: 50s
-
-#### ACTION: OPEN_TERMINAL
-
-- Target: `Terminal → New Terminal`
-- Where: Top-left menu bar in Cursor
-
-#### ACTION: RUN_COMMAND
-
-- Where: Integrated terminal at the bottom
-
-```bash
-npm test
-```
-
-#### SAY
-
-I expect the existing tests to pass because they only exercise clean round-number orders and the integer-cent webhook contract.
-
-#### TALKING_POINTS: WHILE_WAITING
-
-- Vitest runs `tests/orderPricing.test.ts` and `tests/webhookContract.test.ts`.
-- Baseline suites should be green even though fractional orders drift.
-
-#### EXPECT
-
-- 2 test files passed (`tests/orderPricing.test.ts`, `tests/webhookContract.test.ts`), 5 tests passed.
-
-#### TALKING_POINTS
-
-- Read the actual pass count aloud before moving on.
-
-### Card: Start the local development server
-
-> Duration: 45s
-
-#### ACTION: RUN_COMMAND
-
-- Where: Integrated terminal at the bottom
-
-```bash
-npm run dev
-```
-
-#### SAY
-
-Starting the local app lets us inspect the live Finance Ops console against the seeded SQLite database. I expect the server to come up on `http://localhost:3000`.
-
-#### TALKING_POINTS: WHILE_WAITING
-
-- Next.js starts on port 3000 backed by the seeded SQLite database `prisma/dev.db`.
-- Once ready, I'll minimize Cursor and inspect the live discrepancies in Chrome.
-
-#### EXPECT
-
-- Next.js prints `Ready` on `http://localhost:3000`.
-
-#### TALKING_POINTS
-
-- Confirm the server is ready before switching apps.
-
 ### Card: Inspect the Order Directory in Chrome
 
 > Duration: 45s
-
-#### ACTION: SWITCH_APP
-
-- Target: Minimize `Cursor`, then open `Google Chrome`
-- Where: Cursor top-left minimize button, then `Google Chrome` icon in the Dock
 
 #### ACTION: OPEN_BROWSER
 
@@ -172,7 +87,7 @@ Starting the local app lets us inspect the live Finance Ops console against the 
 
 #### SAY
 
-I expect the round-number orders to match cleanly, while several discounted and taxed orders disagree by one or two cents between API Total and Invoice Total.
+The local Next.js dev server is already running against our seeded SQLite database. Opening the Finance Ops Order Directory, I expect the round-number orders to match cleanly, while several discounted and taxed orders disagree by one or two cents between API Total and Invoice Total.
 
 #### EXPECT
 
@@ -184,18 +99,41 @@ I expect the round-number orders to match cleanly, while several discounted and 
 - Point out clean round orders versus fractional orders without reading every cell.
 - Note that `A06` (`$32.89` vs `$32.89`) looks fine on the surface even though its underlying rounding is also off.
 
-### Card: Inspect order A05 across all three billing surfaces
+### Card: Inspect clean order A01 as a baseline
 
-> Duration: 50s
+> Duration: 40s
 
 #### ACTION: CLICK
 
-- Target: `Inspect` on row `A05`
-- Where: Chrome, Order Directory table, right side of row `A05`
+- Target: `Inspect` on row `A01`
+- Where: Chrome, Order Directory table, right side of row `A01`
 
 #### SAY
 
-Order **A05** compares all three billing surfaces side by side. I expect the Cart UI, Order API, and Stored Invoice to produce three different totals from the exact same three line items.
+First let's check order **A01**, a clean round-number `ISSUED` order with a 10% discount and 10% tax. I expect all three billing surfaces — Cart UI, Order API & Webhook, and Stored Invoice — to agree cleanly at `$19.80`.
+
+#### EXPECT
+
+- Cart UI Summary: `$19.80`, Order API & Webhook: `$19.80` (`totalCents: 1980`), Stored Invoice (`ISSUED`): `$19.80` (`1980 cents`).
+
+#### TALKING_POINTS
+
+- Confirm all three panels agree when no fractional-cent rounding occurs.
+- Point out the integer-cent Webhook Payload JSON (`subtotalCents`, `discountCents`, `taxCents`, `totalCents`) — that external contract must stay intact.
+
+### Card: Inspect drifting order A05 and switch to Grok Build
+
+> Duration: 50s
+
+#### ACTION: OPEN_BROWSER
+
+`http://localhost:3000/orders/A05`
+
+- Where: Chrome address bar at the top
+
+#### SAY
+
+Now compare that against order **A05**, which has fractional pricing with a 15% discount and 8.25% tax. I expect the Cart UI, Order API, and Stored Invoice to produce three different totals from the exact same three line items.
 
 #### EXPECT
 
@@ -208,35 +146,46 @@ Order **A05** compares all three billing surfaces side by side. I expect the Car
 #### TALKING_POINTS
 
 - Compare actual rendered values aloud; call out the 2-cent spread if confirmed.
-- Highlight the Webhook Payload JSON showing integer cents (`subtotalCents`, `discountCents`, `taxCents`, `totalCents`) — that external contract must stay intact.
 - Note that `INV-A05` is already `ISSUED`, so we cannot overwrite its stored row.
-
-### Card: Spot-check order A04 and return to Cursor
-
-> Duration: 40s
-
-#### ACTION: OPEN_BROWSER
-
-`http://localhost:3000/orders/A04`
-
-- Where: Chrome address bar at the top
-
-#### SAY
-
-Checking a second issued order confirms whether the same rounding drift appears under a different tax rate.
-
-#### EXPECT
-
-- Cart UI: `$14.00`, Order API: `$13.98` (`1398c`), Stored Invoice (`ISSUED`): `$14.00` (`1400c`).
-
-#### TALKING_POINTS
-
-- Confirm the actual mismatch on `A04` before returning to Cursor to trace the three pricing paths.
 
 #### ACTION: SWITCH_APP
 
-- Target: Minimize `Google Chrome`, then open `Cursor`
-- Where: Chrome top-left minimize button, then `Cursor` icon in the Dock
+- Target: Minimize `Google Chrome`, then open `Grok Build`
+- Where: Chrome top-left minimize button, then `Grok Build` icon in the Dock
+
+### Card: Run the baseline test suite in Grok Build
+
+> Duration: 50s
+
+#### ACTION: OPEN_TERMINAL
+
+- Target: `+` (New Terminal) button
+- Where: Top-right toolbar of the integrated terminal at the bottom (leaving the running `npm run dev` tab intact)
+
+#### ACTION: RUN_COMMAND
+
+- Where: New second integrated terminal tab at the bottom
+
+```bash
+npm test
+```
+
+#### SAY
+
+With the `ledgercart-billing` repository already loaded and the dev server running in the first terminal tab, I'll open a second terminal tab to run the baseline tests. I expect the existing tests to pass because they only exercise clean round-number orders and the integer-cent webhook contract.
+
+#### TALKING_POINTS: WHILE_WAITING
+
+- Vitest runs `tests/orderPricing.test.ts` and `tests/webhookContract.test.ts`.
+- Baseline suites should be green even though fractional orders drift.
+
+#### EXPECT
+
+- 2 test files passed (`tests/orderPricing.test.ts`, `tests/webhookContract.test.ts`), 5 tests passed.
+
+#### TALKING_POINTS
+
+- Read the actual pass count aloud before tracing the three pricing files.
 
 ### Card: Inspect browser float math in cartMath.ts
 
@@ -548,7 +497,7 @@ The discount is rounded once at the order level, subtracted to get `netCents`, a
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -638,7 +587,7 @@ Switching `CartDisplaySummary` from float dollar fields to integer-cent fields k
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -700,7 +649,7 @@ Re-exporting `PricingLineItem` and aliasing `OrderApiTotals` to `CanonicalTotals
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -743,7 +692,7 @@ import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -756,16 +705,11 @@ Replacing the `Math.floor` truncation ensures all newly created invoices follow 
 
 ### Card: Verify baseline tests after unifying pricing
 
-> Duration: 50s
-
-#### ACTION: OPEN_TERMINAL
-
-- Target: `+` (New Terminal) button
-- Where: Top-right toolbar of the integrated terminal at the bottom
+> Duration: 45s
 
 #### ACTION: RUN_COMMAND
 
-- Where: New integrated terminal tab at the bottom
+- Where: Second integrated terminal tab at the bottom
 
 ```bash
 npm test
@@ -857,7 +801,7 @@ model ReconciliationAdjustment {
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -1124,7 +1068,7 @@ if (process.argv[1]?.endsWith("reconcileInvoices.ts")) {
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -1157,7 +1101,7 @@ Guarding the CLI entry point lets us execute the backfill directly from the term
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -1260,7 +1204,7 @@ Reconciliation result: { updated: [], adjusted: [] }
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -1367,7 +1311,7 @@ Summing adjustments separately lets Finance Ops see both the untouched original 
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -1533,7 +1477,7 @@ Pinning `issuedOriginals` for `A01`, `A04`, `A05`, and `A08` guarantees the test
 #### ACTION: SAVE_FILE
 
 - Target: `File → Save`
-- Where: Top-left menu bar in Cursor
+- Where: Top-left menu bar in Grok Build
 
 #### SAY
 
@@ -1633,7 +1577,7 @@ Because `src/lib/prisma.ts` caches `PrismaClient` on `globalThis` during develop
 
 #### TALKING_POINTS
 
-- Wait for `Ready` before minimizing Cursor and switching to Chrome.
+- Wait for `Ready` before minimizing Grok Build and switching to Chrome.
 
 ### Card: Verify reconciled issued order A05 in Chrome
 
@@ -1641,8 +1585,8 @@ Because `src/lib/prisma.ts` caches `PrismaClient` on `globalThis` during develop
 
 #### ACTION: SWITCH_APP
 
-- Target: Minimize `Cursor`, then open `Google Chrome`
-- Where: Cursor top-left minimize button, then `Google Chrome` icon in the Dock
+- Target: Minimize `Grok Build`, then open `Google Chrome`
+- Where: Grok Build top-left minimize button, then `Google Chrome` icon in the Dock
 
 #### ACTION: OPEN_BROWSER
 
@@ -1704,14 +1648,14 @@ In the raw order API response, I expect `invoice.adjustments` to expose the reco
 
 - Read the key actual JSON fields aloud to confirm API surfacing and webhook contract preservation.
 
-### Card: Return to Cursor and confirm final workspace state
+### Card: Return to Grok Build and confirm final workspace state
 
 > Duration: 30s
 
 #### ACTION: SWITCH_APP
 
-- Target: Minimize `Google Chrome`, then open `Cursor`
-- Where: Chrome top-left minimize button, then `Cursor` icon in the Dock
+- Target: Minimize `Google Chrome`, then open `Grok Build`
+- Where: Chrome top-left minimize button, then `Grok Build` icon in the Dock
 
 #### ACTION: SWITCH_TERMINAL
 
@@ -1773,13 +1717,12 @@ Everything is saved and verified. Thanks for watching.
 - **`video.mp4`:** Upload untouched. Open locally in QuickTime to verify full playback, clean audio, and do a 1–2 minute blind listen test (eyes closed: can you tell what was done and where on screen?).
 - **`Deliverables.zip`:** Non-empty ZIP with strictly lowercase numbered names starting at 1 (`input 1`, `artifact 1`, `final output 1` — e.g., folder `final output 1` containing the reconciled project / modified files, with at least one final output saved during the recording).
 - **`Metadata.rtf`:** Save as real Rich Text (`.rtf`) from TextEdit, delete everything from `PLEASE DELETE THIS SECTION AND BELOW PRIOR TO SUBMISSION` downward, and upload in `Metadata.rtf Upload` (not just draft):
-  - **Domain & Main App:** Match Studio exactly (`Main App`: `Cursor`).
+  - **Domain & Main App:** Match Studio exactly (`Main App`: `Grok Build`).
   - **Topology (chronological, only `LOOKUP` / `CREATE` / `MODIFY`; exclude Finder, TaskRecorder, Accessibility Inspector, and TextEdit notes):**
-    1. `Cursor` — `LOOKUP` (open repo, run baseline tests, start dev server)
-    2. `Google Chrome` — `LOOKUP` (inspect Order Directory, A05, A04 discrepancies)
-    3. `Cursor` — `MODIFY` (inspect root causes, create `canonicalPricing.ts`, refactor pricing layers, update Prisma schema, create & run `reconcileInvoices.ts`, update API/UI, add `reconciliation.test.ts`, run `tsc`, `npm test`, restart dev server)
-    4. `Google Chrome` — `LOOKUP` (verify reconciled A05, updated A06, and `/api/orders/A05` JSON)
-    5. `Cursor` — `LOOKUP` (confirm passing test output and deliver epilogue)
+    1. `Google Chrome` — `LOOKUP` (inspect Order Directory, clean order A01, and drifting order A05)
+    2. `Grok Build` — `MODIFY` (run baseline tests, inspect root causes, create `canonicalPricing.ts`, refactor pricing layers, update Prisma schema, create & run `reconcileInvoices.ts`, update API/UI, add `reconciliation.test.ts`, run `tsc`, `npm test`, restart dev server)
+    3. `Google Chrome` — `LOOKUP` (verify reconciled A05, updated A06, and `/api/orders/A05` JSON)
+    4. `Grok Build` — `LOOKUP` (confirm passing test output and deliver epilogue)
   - **Request:** Exact approved Goal string from Studio (identical to TextEdit note and TaskRecorder).
   - **Task Description:** High-level numbered list (`1.`, `2.`, `3.`, `4.`) matching the four phases.
 - **AutoQC:** Click `Run full AutoQC` once and wait (10 min – 2 hr). Never use `Rerun failing` after fixes; always use `Run full AutoQC`. Dispute false positives with exact timestamps if needed.
