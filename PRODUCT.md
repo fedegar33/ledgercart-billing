@@ -31,7 +31,7 @@ Single-screen auditability across three independent billing surfaces on every or
 
 - **Three strictly separate calculation and presentation surfaces:**
   1. Client-side **Cart UI Summary** (`src/lib/formatters/cartMath.ts` and `src/components/CartSummary.tsx`).
-  2. Server-side **Order API & Webhook Preview** (`src/services/orderPricing.ts`, `src/webhooks/orderWebhook.ts`, `/api/orders/[id]`).
+  2. Server-side **Order API & Webhook Preview** (`src/services/orderPricingService.ts`, `src/webhooks/orderWebhook.ts`, `/api/orders/[id]`).
   3. Persisted **Stored Invoice** ledger (`src/services/invoiceService.ts`, SQLite `Invoice` model).
 - **Contractual invariants:**
   - Currency is fixed to `"USD"`.

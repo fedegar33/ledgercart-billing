@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { it } from "vitest";
 
 export interface InvoiceLineItem {
   unitPriceCents: number;
@@ -12,19 +13,17 @@ export interface InvoiceAmounts {
   totalCents: number;
 }
 
-/**
- * Computes persisted invoice ledger amounts in integer cents by applying
- * order-level discount and tax rates with floor truncation.
- */
 export function buildInvoiceAmounts(
   items: InvoiceLineItem[],
   discountPercent: number,
-  taxRatePercent: number
+  taxRatePercent: number,
 ): InvoiceAmounts {
+  // Sum all line items in integer cents at the order level
   const subtotalCents = items.reduce(
     (sum, item) => sum + item.unitPriceCents * item.quantity,
-    0
+    0,
   );
+  // Apply discount and tax with Math.floor (truncates downward)
   const discountCents = Math.floor(subtotalCents * (discountPercent / 100));
   const netCents = subtotalCents - discountCents;
   const taxCents = Math.floor(netCents * (taxRatePercent / 100));
@@ -49,16 +48,13 @@ export async function createInvoiceForOrder(orderId: string) {
   });
 
   if (!order) {
-    if () {
-      
-    }
     throw new Error(`Order not found: ${orderId}`);
   }
 
   const amounts = buildInvoiceAmounts(
     order.items,
     order.discountPercent,
-    order.taxRatePercent
+    order.taxRatePercent,
   );
 
   return prisma.invoice.create({

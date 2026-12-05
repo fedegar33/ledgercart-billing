@@ -10,10 +10,6 @@ export interface OrderApiTotals {
   totalCents: number;
 }
 
-/**
- * Computes Order API totals in integer cents (used by /api/orders routes and
- * webhook payloads) by rounding discount and tax per line item before summing.
- */
 export function calculateOrderApiTotals(
   items: PricingLineItem[],
   discountPercent: number,
@@ -25,12 +21,14 @@ export function calculateOrderApiTotals(
   let totalCents = 0;
 
   for (const item of items) {
+    // Calculate and round discount/tax independently per line item
     const lineSubtotal = item.unitPriceCents * item.quantity;
     const lineDiscount = Math.round(lineSubtotal * (discountPercent / 100));
     const lineNet = lineSubtotal - lineDiscount;
     const lineTax = Math.round(lineNet * (taxRatePercent / 100));
     const lineTotal = lineNet + lineTax;
 
+    // Accumulate rounded per-line totals into the order total
     subtotalCents += lineSubtotal;
     discountCents += lineDiscount;
     taxCents += lineTax;

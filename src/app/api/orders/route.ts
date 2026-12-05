@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { calculateOrderApiTotals } from "@/services/orderPricing";
+import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { createInvoiceForOrder } from "@/services/invoiceService";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 

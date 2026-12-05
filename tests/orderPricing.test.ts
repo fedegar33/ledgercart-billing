@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateOrderApiTotals } from "@/services/orderPricing";
+import { calculateOrderApiTotals } from "@/services/orderPricingService";
 
 describe("calculateOrderApiTotals", () => {
   it("calculates subtotal, discount, tax, and total for single-line order", () => {

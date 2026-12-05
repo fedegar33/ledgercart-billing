@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatCents } from "@/lib/formatters/currency";
-import type { OrderApiTotals } from "@/services/orderPricing";
+import type { OrderApiTotals } from "@/services/orderPricingService";
 import type { OrderWebhookPayload } from "@/webhooks/orderWebhook";
 
 interface OrderApiPreviewProps {

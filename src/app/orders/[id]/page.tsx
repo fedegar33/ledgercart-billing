@@ -9,7 +9,7 @@ import {
   Percent,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { calculateOrderApiTotals } from "@/services/orderPricing";
+import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 import { formatCents, formatDateTime } from "@/lib/formatters/currency";
 import { CartSummary } from "@/components/CartSummary";
@@ -33,6 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { describe } from "node:test";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,7 @@ export default async function OrderDetailPage({
   const apiTotals = calculateOrderApiTotals(
     order.items,
     order.discountPercent,
-    order.taxRatePercent
+    order.taxRatePercent,
   );
   const webhookPayload = buildOrderWebhookPayload(order, apiTotals);
 
@@ -75,7 +76,7 @@ export default async function OrderDetailPage({
   const totalUnits = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const rawItemsSubtotalCents = order.items.reduce(
     (sum, item) => sum + item.unitPriceCents * item.quantity,
-    0
+    0,
   );
 
   return (
