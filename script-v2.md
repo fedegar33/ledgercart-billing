@@ -6,20 +6,20 @@
 
 #### EXPECT
 
-- **Repository baseline:** Checked out on `main` (`13546e2`), target solution verified against `sol` (`7e33abf`). Before recording, ensure a clean working tree on `main` (restore the currently unstaged formatting diff in `src/app/globals.css` with `git checkout -- src/app/globals.css`).
+- **Repository baseline:** Checked out on `main` (`5bab963` / clean working tree), target solution verified against `sol` (`2a5a726`).
 - **Database prerequisite (critical):** Run `npm run db:reset` on `main` **before** pressing Record so `prisma/dev.db` holds the original `Math.floor` invoice totals (`A01: 1980`, `A04: 1400`, `A05: 920`, `A08: 4051`). Never run `npm run db:seed` or `npm run db:reset` after editing `src/services/invoiceService.ts`, because `prisma/seed.ts` calls `buildInvoiceAmounts`.
-- **Exact approved Goal text (confirm final Studio wording):** Combine the two approved sentences from your task brief and confirm the exact string in Studio, then paste that exact text identically into (1) a clean TextEdit note visible at recording start, (2) TaskRecorder `Task Description`, and (3) `Metadata.rtf` `Request` (never show `Metadata.rtf` on camera):
+- **Exact approved Goal text (confirm final Studio wording):** Paste this exact text identically into (1) a clean TextEdit note visible at recording start, (2) TaskRecorder `Task Description`, and (3) `Metadata.rtf` `Request` (never show `Metadata.rtf` on camera):
   - `Reconcile a billing application for Finance Operations where the checkout view, order API, and stored invoices disagree by 1–2 cents on discounted and taxed orders, by establishing a single source of truth for pricing and an audit-safe adjustment process. Deliver the unified billing logic, an idempotent backfill for existing records that leaves already-issued invoices untouched, updated billing views, and automated verification proving zero-cent discrepancy across all layers while keeping the external webhook contract intact.`
-- **macOS & system settings:** Everything in English (macOS, Grok Build, Chrome, terminal, voice). Turn on Do Not Disturb; hide personal accounts, bookmarks, and PII. Enable `Display the time with seconds` in the menu bar clock. Place Dock on the left or right (never bottom). Reset pointer size to minimum and default black/white colors (`System Settings → Accessibility → Display → Pointer`). Keep laptop plugged in with ample disk space; use an external mouse (disable built-in trackpad if helpful) and headset mic.
+- **macOS & system settings:** Everything in English (macOS, Grok Build, Chrome, terminal, voice). Turn on Do Not Disturb; hide personal accounts, bookmarks, and PII. Enable `Display the time with seconds` in the menu bar clock. Place Dock on the left or right (never bottom). Reset pointer size to minimum and default black/white colors (`System Settings → Accessibility → Display → Pointer`). Keep laptop plugged in; use an external mouse and headset mic.
 - **Required background apps:** Keep **Accessibility Inspector** running with its window closed via the red button (dot active in Dock; never Quit). Open **TaskRecorder** (3 green permissions, correct display, live green mic meter, `Used Apps` set strictly to **Grok Build** and **Google Chrome**). Keep **Insightful** running if in Trial/Production.
-- **App setup before REC:** Open **Grok Build** with `ledgercart-billing` already loaded (AI autocomplete / tab completion **OFF**; deterministic TypeScript IntelliSense and Prettier **ON**) and start `npm run dev` in the first integrated terminal tab so the app is already live on `http://localhost:3000`. Open **Google Chrome** (clean/guest profile, no bookmarks bar). Size both to **Fill** (never macOS Full Screen) and **minimize** both before clicking Start Recording. Close Studio, Slack, guides, and any unrelated windows. Keep only the TextEdit Goal note visible behind TaskRecorder.
-- **Action-first display & live pacing:** `ACTION` and `CODE` blocks appear above their associated `SAY` blocks for glanceability — this is a display convention, not an order to act silently. Read the action/code metadata (`What` + `Where`) and its `SAY` prediction together, then verbalize **What + Where** and any prediction before or during execution. Always **minimize** the current app before switching to another (no overlapping windows). Pause ~1 second after each click by speaking a brief cue before typing or clicking again. Use `File → Save` in the `top-left menu bar` instead of `Cmd+S`. Keep fixed screen anchors: `top-left menu bar`, `Explorer sidebar on the left`, `main editor pane`, `integrated terminal at the bottom`, and `Chrome address bar at the top`. If you make a small typo, do not restart — use **Notice → Explain → Correct → Verify**.
+- **App setup before REC:** Open **Grok Build** with `ledgercart-billing` already loaded (AI autocomplete / tab completion **OFF**; deterministic TypeScript IntelliSense and Prettier **ON**) and start `npm run dev` in the first integrated terminal tab so the app is already live on `http://localhost:3000`. Open **Google Chrome** (clean/guest profile, no bookmarks bar). Size both to **Fill** (never macOS Full Screen) and **minimize** both before clicking Start Recording. Close Studio, Slack, guides, and unrelated windows. Keep only the TextEdit Goal note visible behind TaskRecorder.
+- **Live pacing rules:** `ACTION` and `CODE` appear above `SAY` so you can glance at what to do first, then speak **What + Where** and your prediction before or during execution. Always **minimize** the current app before switching to another (no overlapping windows). Pause ~1 second after each click by speaking a short cue before typing or clicking again. Use `File → Save` in the `top-left menu bar` instead of `Cmd+S`. Keep consistent screen anchors: `top-left menu bar`, `Explorer sidebar on the left`, `main editor pane`, `integrated terminal at the bottom`, and `Chrome address bar at the top`. For small typos, never restart — use **Notice → Explain → Correct → Verify**.
 
 ### Card: Seeded orders pricing reference
 
 #### EXPECT
 
-- Use this table as a glanceable reference during Diagnose, Reconcile, and Verify (all values derived from `prisma/seed.ts` on `main` vs `sol`; do not read the table row by row on camera):
+- Glanceable reference for Diagnose, Reconcile, and Verify (do not read the table row by row on camera):
 
 | Order | Status | Disc / Tax | Cart UI (`main`) | API (`main`) | Stored Invoice (`main`) | Canonical (`sol`) | Reconcile action |
 |---|---|---|---:|---:|---:|---:|---|
@@ -38,7 +38,7 @@
 
 ### Card: Minimize TaskRecorder and introduce the problem
 
-> Duration: 50s
+> Duration: 45s
 
 #### ACTION: CLICK
 
@@ -47,24 +47,24 @@
 
 #### SAY
 
-Today I'm working on a **billing reconciliation task** for Finance Operations. On discounted and taxed orders, the storefront checkout summary, the order API, and stored invoices can disagree by one or two cents.
+Today I'm fixing a **billing bug** for Finance Operations. On orders with discounts and taxes, the checkout screen, the order API, and the saved invoice in the database can disagree by one or two cents.
 
-I'm starting from a seeded internal billing application with orders in **draft**, **pending**, and **issued** states, plus a passing baseline test suite. I'll use **Grok Build** as my main workspace for code, database schema changes, backfill scripts, and automated tests, and **Google Chrome** to inspect the live Finance Ops views before and after reconciliation.
+I'm starting with a working billing app seeded with **draft**, **pending**, and **issued** orders, plus a passing baseline test suite. I'll use **Google Chrome** to inspect the live app before and after the fix, and **Grok Build** to edit the code, update the database, and run tests.
 
 #### TALKING_POINTS
 
 - Keep the TextEdit Goal note clearly visible for the first few seconds.
 - Paraphrase naturally; do not read the Goal text word for word.
 
-### Card: Outline the workflow and switch to Google Chrome
+### Card: Outline the plan and switch to Google Chrome
 
-> Duration: 40s
+> Duration: 35s
 
 #### SAY
 
-My plan has four phases. First, I'll **diagnose** the live mismatch in Chrome and trace the three pricing paths in code. Second, I'll **unify pricing** onto one canonical integer-cent rule while keeping the external webhook contract intact. Third, I'll **reconcile historical data** with an append-only adjustment ledger and an idempotent backfill that never overwrites issued invoices. Finally, I'll **surface adjustments** in the API and UI and verify zero-cent parity with automated tests and live checks.
+I'll work in four steps. First, I'll **diagnose** the live mismatch in Chrome and find why the three totals disagree in code. Second, I'll **unify pricing** into one shared cent-based rule while keeping the external webhook in whole cents. Third, I'll **fix the old database records** safely without editing already-issued invoices. Finally, I'll **show the adjustments** in the API and UI and verify zero-cent difference with tests and live checks.
 
-Let's get started.
+Let's start in Chrome.
 
 #### ACTION: SWITCH_APP
 
@@ -87,17 +87,17 @@ Let's get started.
 
 #### SAY
 
-The local Next.js dev server is already running against our seeded SQLite database. Opening the Finance Ops Order Directory, I expect the round-number orders to match cleanly, while several discounted and taxed orders disagree by one or two cents between API Total and Invoice Total.
+The local app is already running against our seeded SQLite database. On this Order Directory table, I expect the simple round-number orders to match, while several discounted and taxed orders will be off by one or two cents between the API Total and the Invoice Total.
 
 #### EXPECT
 
 - `A01`–`A03` match (`$19.80`, `$86.40`, `$84.00`).
-- `A04` (`$13.98` API vs `$14.00` Invoice), `A05` (`$9.18` vs `$9.20`), `A07` (`$2.73` vs `$2.74`), and `A08` (`$40.52` vs `$40.51`) show 1–2 cent drift.
+- `A04` (`$13.98` vs `$14.00`), `A05` (`$9.18` vs `$9.20`), `A07` (`$2.73` vs `$2.74`), and `A08` (`$40.52` vs `$40.51`) disagree by 1–2 cents.
 
 #### TALKING_POINTS
 
-- Point out clean round orders versus fractional orders without reading every cell.
-- Note that `A06` (`$32.89` vs `$32.89`) looks fine on the surface even though its underlying rounding is also off.
+- Contrast clean round orders with fractional ones without reading every row.
+- Mention that `A06` (`$32.89` vs `$32.89`) looks fine on screen even though its math is also off by a cent.
 
 ### Card: Inspect clean order A01 as a baseline
 
@@ -110,16 +110,16 @@ The local Next.js dev server is already running against our seeded SQLite databa
 
 #### SAY
 
-First let's check order **A01**, a clean round-number `ISSUED` order with a 10% discount and 10% tax. I expect all three billing surfaces — Cart UI, Order API & Webhook, and Stored Invoice — to agree cleanly at `$19.80`.
+Let's open **A01** first as a clean baseline. It's an `ISSUED` order with a simple 10% discount and 10% tax, so there are no half-cents to round. I expect all three cards — Cart UI, Order API, and Stored Invoice — to agree at `$19.80`.
 
 #### EXPECT
 
-- Cart UI Summary: `$19.80`, Order API & Webhook: `$19.80` (`totalCents: 1980`), Stored Invoice (`ISSUED`): `$19.80` (`1980 cents`).
+- Cart UI: `$19.80`, Order API & Webhook: `$19.80` (`totalCents: 1980`), Stored Invoice (`ISSUED`): `$19.80` (`1980 cents`).
 
 #### TALKING_POINTS
 
-- Confirm all three panels agree when no fractional-cent rounding occurs.
-- Point out the integer-cent Webhook Payload JSON (`subtotalCents`, `discountCents`, `taxCents`, `totalCents`) — that external contract must stay intact.
+- Confirm all three panels agree on a clean round-number order.
+- Point to the Webhook JSON card: every money field (`subtotalCents`, `discountCents`, `taxCents`, `totalCents`) is a whole number of cents — we must not break that contract.
 
 ### Card: Inspect drifting order A05 and switch to Grok Build
 
@@ -133,11 +133,11 @@ First let's check order **A01**, a clean round-number `ISSUED` order with a 10% 
 
 #### SAY
 
-Now compare that against order **A05**, which has fractional pricing with a 15% discount and 8.25% tax. I expect the Cart UI, Order API, and Stored Invoice to produce three different totals from the exact same three line items.
+Now let's compare that with **A05**, which has three `$3.33` items, a 15% discount, and 8.25% tax. Because those percentages produce fractional cents, I expect all three panels to show different totals for the exact same order.
 
 #### EXPECT
 
-| Surface | Expected total |
+| Panel | Expected total |
 |---|---:|
 | Cart UI Summary | $9.19 |
 | Order API & Webhook | $9.18 (`totalCents: 918`) |
@@ -145,17 +145,17 @@ Now compare that against order **A05**, which has fractional pricing with a 15% 
 
 #### TALKING_POINTS
 
-- Compare actual rendered values aloud; call out the 2-cent spread if confirmed.
-- Note that `INV-A05` is already `ISSUED`, so we cannot overwrite its stored row.
+- Read the actual rendered numbers aloud and call out the 2-cent gap.
+- Point out that `INV-A05` is already `ISSUED` — in finance, once an invoice is sent to a customer, we cannot overwrite its saved row.
 
 #### ACTION: SWITCH_APP
 
 - Target: Minimize `Google Chrome`, then open `Grok Build`
 - Where: Chrome top-left minimize button, then `Grok Build` icon in the Dock
 
-### Card: Run the baseline test suite in Grok Build
+### Card: Quick tour of the repository and baseline tests
 
-> Duration: 50s
+> Duration: 55s
 
 #### ACTION: OPEN_TERMINAL
 
@@ -164,7 +164,7 @@ Now compare that against order **A05**, which has fractional pricing with a 15% 
 
 #### ACTION: RUN_COMMAND
 
-- Where: New second integrated terminal tab at the bottom
+- Where: Second integrated terminal tab at the bottom
 
 ```bash
 npm test
@@ -172,24 +172,25 @@ npm test
 
 #### SAY
 
-With the `ledgercart-billing` repository already loaded and the dev server running in the first terminal tab, I'll open a second terminal tab to run the baseline tests. I expect the existing tests to pass because they only exercise clean round-number orders and the integer-cent webhook contract.
+The `ledgercart-billing` project is already open in Grok Build, with `npm run dev` running in the first terminal tab. Before we dig into the bug, let's look at how the codebase is laid out on the left: `src/app/` holds our Next.js pages and API routes like `/api/orders`, `src/components/` and `src/lib/formatters/` handle the checkout cart UI, `src/services/` computes API order totals and saves invoices, `src/webhooks/` builds the outbound webhook JSON, and `prisma/` holds our SQLite schema and seed script.
+
+First I'll run `npm test` in a new terminal tab. I expect the baseline tests to pass because they only check round-number orders and the webhook format.
 
 #### TALKING_POINTS: WHILE_WAITING
 
 - Vitest runs `tests/orderPricing.test.ts` and `tests/webhookContract.test.ts`.
-- Baseline suites should be green even though fractional orders drift.
 
 #### EXPECT
 
-- 2 test files passed (`tests/orderPricing.test.ts`, `tests/webhookContract.test.ts`), 5 tests passed.
+- 2 test files passed, 5 tests passed.
 
 #### TALKING_POINTS
 
-- Read the actual pass count aloud before tracing the three pricing files.
+- Read the actual pass count aloud, then trace the three pricing files in the Explorer sidebar.
 
-### Card: Inspect browser float math in cartMath.ts
+### Card: Root cause #1 — Float dollars in cartMath.ts
 
-> Duration: 50s
+> Duration: 45s
 
 #### ACTION: OPEN_FILE
 
@@ -217,16 +218,11 @@ With the `ledgercart-billing` repository already loaded and the dev server runni
 
 #### SAY
 
-Here is **root cause #1**: `calculateCartDisplay` — called by `CartSummary.tsx` on the order detail page — converts cents into floating-point dollars before applying discount and tax, deferring rounding until display formatting. That's wrong because floating-point math introduces precision errors and carries unrounded fractional cents between steps, so the formatted total can drift by a cent from integer-cent billing.
+Here is **root cause #1**: `calculateCartDisplay` — which `CartSummary.tsx` calls to render the Cart UI card on the order page — divides cents into floating-point dollars and never rounds between steps until `toFixed(2)` at the end. That's wrong because JavaScript floats lose precision on decimals and carry unrounded fractions of a cent from discount into tax, so the displayed total can drift by a cent.
 
-#### TALKING_POINTS
+### Card: Root cause #2 — Per-line rounding in orderPricing.ts
 
-- Divides cents into floating-point dollars before calculation.
-- Intermediate values are never rounded to integer cents; rounding only happens via `toFixed(2)`.
-
-### Card: Inspect per-line rounding in orderPricing.ts
-
-> Duration: 50s
+> Duration: 45s
 
 #### ACTION: OPEN_FILE
 
@@ -257,16 +253,11 @@ Here is **root cause #1**: `calculateCartDisplay` — called by `CartSummary.tsx
 
 #### SAY
 
-Here is **root cause #2**: `calculateOrderApiTotals` — called by the `/api/orders` endpoints and the order directory and detail pages to power API and webhook totals — rounds discount and tax independently on every line item. That's wrong because per-line rounding compounds sub-cent errors across multi-item carts, pulling the order total away from an order-level calculation.
+Here is **root cause #2**: `calculateOrderApiTotals` — called by the `/api/orders` API routes and our order pages to compute API and webhook totals — rounds discount and tax separately on every single item. That's wrong because small rounding errors add up across items: on `A05`, each of the three `$3.33` items loses a fraction of a cent on tax, pulling the API total down to `$9.18`.
 
-#### TALKING_POINTS
+### Card: Root cause #3 — Floor truncation in invoiceService.ts
 
-- Discount and tax rounded separately on every line.
-- On `A05` (three `333c` lines), each line loses a fraction of a cent on tax, pulling the API total down to `918c`.
-
-### Card: Inspect truncation in invoiceService.ts
-
-> Duration: 50s
+> Duration: 45s
 
 #### ACTION: OPEN_FILE
 
@@ -293,16 +284,11 @@ Here is **root cause #2**: `calculateOrderApiTotals` — called by the `/api/ord
 
 #### SAY
 
-Here is **root cause #3**: `buildInvoiceAmounts` computes at the order level in cents, but truncates fractional cents with `Math.floor` instead of rounding to the nearest cent. That's wrong because flooring systematically biases amounts downward, shrinking discounts (which inflates the invoice total) and under-collecting tax. It's invoked through `createInvoiceForOrder`, which `POST /api/orders` in `src/app/api/orders/route.ts` calls right after creating an order to persist its invoice row in SQLite — alongside the API total and webhook payload, so a new order can immediately disagree with its own stored invoice.
+Here is **root cause #3**: `buildInvoiceAmounts` works at the order level in cents, but uses `Math.floor` to cut off fractional cents instead of rounding to the nearest cent. Always rounding down makes discounts smaller — on `A05`, a `149.85`-cent discount becomes `149`, pushing the invoice up to `$9.20`. This runs through `createInvoiceForOrder` inside `POST /api/orders` right when a new order is saved, alongside the API total and webhook, so a brand-new order can immediately disagree with its own invoice.
 
-#### TALKING_POINTS
+### Card: Check the webhook contract in orderWebhook.ts
 
-- Order-level calculation truncates instead of rounding.
-- On `A05`, truncating the `149.85c` discount to `149c` inflates net and pushes the stored invoice up to `920c`.
-
-### Card: Inspect the webhook contract and seed dependency
-
-> Duration: 50s
+> Duration: 45s
 
 #### ACTION: OPEN_FILE
 
@@ -350,32 +336,27 @@ export function buildOrderWebhookPayload(
 
 #### SAY
 
-Before writing code, `assertIntegerCents` defines our primary external constraint: any non-integer total throws a `RangeError`. That rules out floating-point API totals and anchors our canonical pricing design in **integer cents**.
-
-#### TALKING_POINTS
-
-- Three conflicting policies identified: browser dollar floats, per-line API rounding, and order-level invoice truncation.
-- Also note `prisma/seed.ts` imports `buildInvoiceAmounts`, so once we fix invoice math we must never reseed or reset the database — we want to reconcile the existing historical rows in place.
+Before we write code, look at `assertIntegerCents`: if any total is not a whole number of cents, the webhook throws an error. That tells us our single pricing rule must stay strictly in **whole cents**. Also remember `prisma/seed.ts` uses `buildInvoiceAmounts`, so once we fix it we must never re-seed the database — we want to reconcile the old rows in place.
 
 ---
 
 ## Phase: Unify pricing
 
-### Card: Decision 1 — Choose order-level rounding
+### Card: Decision 1 — Round once at the order level
 
-> Duration: 45s
+> Duration: 40s
 
 #### SAY
 
-That brings us to **Phase 2: unifying pricing**, and our **first judgment call**: should rounding happen **per line item** or at the **order level**?
+Now for **Phase 2: unifying pricing**, and our **first design decision**: should we round **per item** or **once for the whole order**?
 
-Rounding per line makes item-level breakdowns simpler if we ever split invoices line by line, but rounding each item independently compounds rounding error across multi-item carts — exactly what pushed order `A05` down by a cent.
+Rounding per item makes line-by-line splits easy, but as we saw on `A05`, rounding every item separately stacks small errors across multi-item carts.
 
-Instead, I'll **round at the order level** in integer cents: sum every line's integer cents first, round the order discount once with `Math.round`, subtract to get net cents, and round tax once on that net amount. This decision locks in the exact canonical target that will drive our historical reconciliation later.
+Instead, I'll **round once at the order level** in whole cents: add all items first, round the order discount once with `Math.round`, subtract to get the net amount, and round tax once on that net amount. That gives us one clear source of truth for both new orders and historical reconciliation.
 
-### Card: Create canonicalPricing.ts and define its interfaces
+### Card: Create canonicalPricing.ts with shared types
 
-> Duration: 55s
+> Duration: 45s
 
 #### ACTION: CREATE_FOLDER
 
@@ -411,22 +392,17 @@ export interface CanonicalTotals {
 
 #### SAY
 
-A dedicated canonical pricing module gives every layer the exact same cent-based input and output types, eliminating structural drift between the UI, API, and invoice service.
+Creating one shared pricing module gives the UI, the API, and the invoice service the exact same cent-based input and output types.
 
-#### TALKING_POINTS
+### Card: Implement calculateCanonicalTotals and save
 
-- Keep all monetary fields explicitly named in integer cents.
-- Shared types prevent drift across UI, API, and invoice layers.
+> Duration: 55s
 
-### Card: Add the function signature and integer subtotal
-
-> Duration: 45s
-
-#### CODE: INSERT
+#### CODE: APPEND
 
 - File: `src/lib/pricing/canonicalPricing.ts`
 - Target: Main editor pane; Below `CanonicalTotals`
-- Lines: 13-21
+- Lines: 13-23
 
 ```ts startLine=13
 export function calculateCanonicalTotals(
@@ -434,63 +410,11 @@ export function calculateCanonicalTotals(
   discountPercent: number,
   taxRatePercent: number
 ): CanonicalTotals {
-  const subtotalCents = items.reduce(
-    (sum, item) => sum + item.unitPriceCents * item.quantity,
-    0
-  );
-```
-
-#### SAY
-
-Summing `unitPriceCents * quantity` first keeps the subtotal in exact integer cents before any discount or tax percentage runs.
-
-#### TALKING_POINTS
-
-- Pure integer multiplication: unit price cents times quantity.
-- No conversion to floating-point dollars.
-
-### Card: Compute order-level discount and tax
-
-> Duration: 45s
-
-#### CODE: INSERT
-
-- File: `src/lib/pricing/canonicalPricing.ts`
-- Target: Main editor pane; Immediately after `subtotalCents`
-- Lines: 22-24
-
-```ts startLine=22
+  const subtotalCents = items.reduce((s, i) => s + i.unitPriceCents * i.quantity, 0);
   const discountCents = Math.round((subtotalCents * discountPercent) / 100);
   const netCents = subtotalCents - discountCents;
   const taxCents = Math.round((netCents * taxRatePercent) / 100);
-```
-
-#### SAY
-
-The discount is rounded once at the order level, subtracted to get `netCents`, and tax is rounded once on that discounted net amount.
-
-#### TALKING_POINTS
-
-- One `Math.round` for discount, one `Math.round` for tax on post-discount net.
-- Rates are standard JS numbers (fine for these percentage inputs, without claiming arbitrary-precision decimal arithmetic).
-
-### Card: Return canonical totals and save canonicalPricing.ts
-
-> Duration: 45s
-
-#### CODE: APPEND
-
-- File: `src/lib/pricing/canonicalPricing.ts`
-- Target: Main editor pane; After `taxCents`, closing `calculateCanonicalTotals`
-- Lines: 26-32
-
-```ts startLine=26
-  return {
-    subtotalCents,
-    discountCents,
-    taxCents,
-    totalCents: netCents + taxCents,
-  };
+  return { subtotalCents, discountCents, taxCents, totalCents: netCents + taxCents };
 }
 ```
 
@@ -501,27 +425,27 @@ The discount is rounded once at the order level, subtracted to get `netCents`, a
 
 #### SAY
 
-Returning all four integer-cent totals establishes a single return shape that every pricing layer and webhook consumer can rely on.
+We sum `unitPriceCents * quantity` in whole cents, round the discount once, subtract it to get `netCents`, round tax once on that net amount, and return all four whole-cent totals — matching the webhook contract directly.
 
 #### TALKING_POINTS
 
-- Every returned value is an integer number of cents, matching the webhook contract.
+- Pure TypeScript with no database or server imports, so the frontend can use it too.
 
 ### Card: Decision 2 — Share canonical math with the frontend
 
-> Duration: 45s
+> Duration: 35s
 
 #### SAY
 
-Before updating the storefront view, here is our **second judgment call**: how should the frontend get its cart totals?
+Before updating `cartMath.ts`, here is our **second design decision**: how should the checkout UI get its totals?
 
-One option is to remove client-side calculation completely and rely only on server-passed totals. That guarantees parity on page load, but it would require a server round-trip whenever cart items or discounts change interactively.
+We could remove client-side math and always fetch totals from the server, but that would add a network round-trip whenever a cart changes interactively.
 
-Instead, because `calculateCanonicalTotals` is pure TypeScript with zero server dependencies, I'll **share it directly in `cartMath.ts`**. That keeps instant client feedback while completely eliminating the separate browser float math.
+Because `calculateCanonicalTotals` is pure TypeScript with zero server dependencies, I'll **call it directly from `cartMath.ts`**. We keep instant UI updates and completely remove the browser float math.
 
-### Card: Update imports and summary types in cartMath.ts
+### Card: Refactor cartMath.ts to use canonical pricing
 
-> Duration: 50s
+> Duration: 55s
 
 #### ACTION: OPEN_FILE
 
@@ -537,42 +461,26 @@ Instead, because `calculateCanonicalTotals` is pure TypeScript with zero server 
 
 ```ts startLine=1
 import { formatCents } from "@/lib/formatters/currency";
-import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
+import { calculateCanonicalTotals, type CanonicalTotals } from "@/lib/pricing/canonicalPricing";
 ```
 
 #### CODE: REPLACE
 
 - File: `src/lib/formatters/cartMath.ts`
-- Target: Main editor pane; Inside `CartDisplaySummary`, replace `subtotal: number; discount: number; tax: number; total: number;`
-- Lines: 10-13
+- Target: Main editor pane; Replace `export interface CartDisplaySummary {` through `total: number;`
+- Lines: 9-9
 
-```ts startLine=10
-  subtotalCents: number;
-  discountCents: number;
-  taxCents: number;
-  totalCents: number;
+```ts startLine=9
+export interface CartDisplaySummary extends CanonicalTotals {
 ```
-
-#### SAY
-
-Switching `CartDisplaySummary` from float dollar fields to integer-cent fields keeps `CartSummary.tsx` compatible through the formatted strings while letting tests assert exact cent parity.
-
-#### TALKING_POINTS
-
-- `CartSummary.tsx` only reads the `*Formatted` strings, so the component stays compatible.
-- Exposing `*Cents` lets automated tests verify exact integer parity directly.
-
-### Card: Delegate calculateCartDisplay to canonical totals and save
-
-> Duration: 55s
 
 #### CODE: REPLACE
 
 - File: `src/lib/formatters/cartMath.ts`
 - Target: Main editor pane; Body of `calculateCartDisplay` (replacing `subtotal` through the `return` block)
-- Lines: 29-37
+- Lines: 25-33
 
-```ts startLine=29
+```ts startLine=25
   const totals = calculateCanonicalTotals(items, discountPercent, taxRatePercent);
 
   return {
@@ -591,15 +499,11 @@ Switching `CartDisplaySummary` from float dollar fields to integer-cent fields k
 
 #### SAY
 
-Delegating to `calculateCanonicalTotals` and formatting via `formatCents` removes the browser float math completely so the checkout display matches the canonical rule.
+Extending `CanonicalTotals` swaps the old float fields for whole cents while keeping all four `*Formatted` strings that `CartSummary.tsx` renders. Delegating to `calculateCanonicalTotals` removes the float bug completely.
 
-#### TALKING_POINTS
+### Card: Refactor orderPricing.ts to use canonical pricing
 
-- Browser float math is gone; UI display now uses the exact same integer-cent policy.
-
-### Card: Update imports and types in orderPricing.ts
-
-> Duration: 45s
+> Duration: 40s
 
 #### ACTION: OPEN_FILE
 
@@ -607,42 +511,23 @@ Delegating to `calculateCanonicalTotals` and formatting via `formatCents` remove
 
 - Where: Explorer sidebar on the left
 
-#### CODE: REPLACE
+#### CODE: INSERT
 
 - File: `src/services/orderPricing.ts`
-- Target: Main editor pane; Lines 1-11 (replacing local `PricingLineItem` and `OrderApiTotals` interfaces)
-- Lines: 1-8
+- Target: Main editor pane; Top of file, before `export interface PricingLineItem`
+- Lines: 1-1
 
 ```ts startLine=1
-import {
-  calculateCanonicalTotals,
-  type CanonicalTotals,
-  type PricingLineItem,
-} from "@/lib/pricing/canonicalPricing";
-
-export type { PricingLineItem };
-export type OrderApiTotals = CanonicalTotals;
+import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
 ```
-
-#### SAY
-
-Re-exporting `PricingLineItem` and aliasing `OrderApiTotals` to `CanonicalTotals` keeps existing API routes and preview components working without signature changes.
-
-#### TALKING_POINTS
-
-- Re-exporting `PricingLineItem` and aliasing `OrderApiTotals` avoids breaking API routes or `OrderApiPreview.tsx`.
-
-### Card: Delegate calculateOrderApiTotals and save
-
-> Duration: 40s
 
 #### CODE: REPLACE
 
 - File: `src/services/orderPricing.ts`
-- Target: Main editor pane; Body of `calculateOrderApiTotals` (replacing the `for` loop and return object)
-- Lines: 19-19
+- Target: Main editor pane; Body of `calculateOrderApiTotals` (replacing the `for` loop and `return` block)
+- Lines: 24-24
 
-```ts startLine=19
+```ts startLine=24
   return calculateCanonicalTotals(items, discountPercent, taxRatePercent);
 ```
 
@@ -653,15 +538,11 @@ Re-exporting `PricingLineItem` and aliasing `OrderApiTotals` to `CanonicalTotals
 
 #### SAY
 
-Replacing the per-line rounding loop with canonical totals eliminates accumulated multi-line drift while keeping every webhook field in integer cents.
+Because `OrderApiTotals` already has the exact same fields as `CanonicalTotals`, we only need one import and a one-line return. That removes the per-line rounding loop without changing any API or webhook types.
 
-#### TALKING_POINTS
+### Card: Refactor invoiceService.ts to use canonical pricing
 
-- Removes per-line rounding drift while keeping integer-cent webhook totals intact.
-
-### Card: Refactor invoiceService.ts to use canonical totals
-
-> Duration: 50s
+> Duration: 40s
 
 #### ACTION: OPEN_FILE
 
@@ -696,16 +577,11 @@ import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
 
 #### SAY
 
-Replacing the `Math.floor` truncation ensures all newly created invoices follow the canonical policy, while leaving already-seeded historical records untouched for Phase 3 reconciliation.
+Now all new invoices use the exact same order-level rounding instead of `Math.floor`. Existing rows already saved in SQLite are still untouched — we'll handle those safely in Phase 3.
 
-#### TALKING_POINTS
+### Card: Run baseline tests after unifying pricing
 
-- New invoices now use the canonical rule automatically.
-- Existing historical invoices in `prisma/dev.db` still hold the old truncated totals until we reconcile them in Phase 3.
-
-### Card: Verify baseline tests after unifying pricing
-
-> Duration: 45s
+> Duration: 40s
 
 #### ACTION: RUN_COMMAND
 
@@ -717,12 +593,11 @@ npm test
 
 #### SAY
 
-Before evolving the schema, I expect all five baseline tests to pass, confirming no regression on round-number orders and keeping the integer-cent webhook contract intact.
+Before touching the database, I expect all five baseline tests to pass, proving our shared pricing function didn't break round-number orders or the integer-cent webhook contract.
 
 #### TALKING_POINTS: WHILE_WAITING
 
-- Verifies `orderPricing.test.ts` and `webhookContract.test.ts` against the new canonical engine.
-- Confirms all webhook payload fields remain integer cents.
+- Runs `orderPricing.test.ts` and `webhookContract.test.ts` against the new shared function.
 
 #### EXPECT
 
@@ -730,27 +605,27 @@ Before evolving the schema, I expect all five baseline tests to pass, confirming
 
 #### TALKING_POINTS
 
-- Confirm the actual test output aloud before moving to Phase 3.
+- Read the actual pass count aloud before moving to Phase 3.
 
 ---
 
 ## Phase: Reconcile historical data
 
-### Card: Decision 3 — Preserve issued invoices with an adjustment ledger
+### Card: Decision 3 — Never overwrite issued invoices
 
-> Duration: 50s
+> Duration: 45s
 
 #### SAY
 
-Now we move to **Phase 3: reconciling historical data**, starting with our **third judgment call**: how should we reconcile invoices that are already **ISSUED**?
+Now we move to **Phase 3: fixing the old database records**, starting with our **third design decision**: what should we do with invoices that are already **ISSUED**?
 
-The tempting shortcut is to run a blanket `UPDATE` on every invoice row in SQLite. In production finance, mutating an issued invoice breaks audit trails, customer statements, and tax reporting — even for a one-cent difference.
+The easy shortcut would be to update every invoice row in place. In real finance systems, editing an issued invoice breaks the audit trail and customer statements — even for one cent.
 
-Instead, I'll split the behavior by status. Mutable **DRAFT** and **PENDING** invoices get updated in place to match canonical totals. Already **ISSUED** invoices stay untouched, and we record an **append-only `ReconciliationAdjustment`** row so that the original stored total plus its adjustments equals the canonical total.
+Instead, we split by status. **DRAFT** and **PENDING** invoices haven't been finalized yet, so we update them in place. Already **ISSUED** invoices stay completely untouched, and we insert a separate **append-only `ReconciliationAdjustment`** row so that the original invoice total plus its adjustment equals the true canonical total.
 
-### Card: Add the adjustments relation to Invoice in schema.prisma
+### Card: Add ReconciliationAdjustment to prisma/schema.prisma
 
-> Duration: 40s
+> Duration: 55s
 
 #### ACTION: OPEN_FILE
 
@@ -768,22 +643,10 @@ Instead, I'll split the behavior by status. Mutable **DRAFT** and **PENDING** in
   adjustments   ReconciliationAdjustment[]
 ```
 
-#### SAY
-
-Adding the `adjustments` relation attaches zero or more append-only ledger entries to an invoice without modifying its stored totals.
-
-#### TALKING_POINTS
-
-- Links each invoice to zero or more append-only adjustment entries.
-
-### Card: Add the ReconciliationAdjustment model and save
-
-> Duration: 55s
-
 #### CODE: APPEND
 
 - File: `prisma/schema.prisma`
-- Target: Main editor pane; Bottom of `prisma/schema.prisma`, after `model Invoice`
+- Target: Main editor pane; End of file, after `model Invoice`
 - Lines: 53-61
 
 ```prisma startLine=53
@@ -805,85 +668,52 @@ model ReconciliationAdjustment {
 
 #### SAY
 
-Each adjustment stores a signed integer cent delta, an audit reason, a timestamp, and a unique `idempotencyKey` to block duplicate records at the database layer.
+Each adjustment row stores a signed `amountCents` delta (like `-1` for a one-cent credit), a human-readable `reason`, a timestamp, and a unique `idempotencyKey` so the database itself blocks duplicate adjustments.
 
-#### TALKING_POINTS
-
-- Signed `amountCents` supports both negative credits (`-1c`) and positive adjustments.
-- `@unique` on `idempotencyKey` enforces duplicate protection at the database layer.
-
-### Card: Push the schema non-destructively
+### Card: Push schema and regenerate Prisma Client
 
 > Duration: 50s
 
 #### ACTION: RUN_COMMAND
 
-- Where: Integrated terminal at the bottom
+- Where: Second integrated terminal tab at the bottom
 
 ```bash
-npm run db:push
+npm run db:push && npm run db:generate
 ```
 
 #### SAY
 
-This additive push should create the `ReconciliationAdjustment` table in SQLite while preserving all existing orders and historical `Math.floor` invoices. I expect the schema to sync with zero data loss.
+I'll use `db:push` — never `db:reset` — so SQLite adds the new `ReconciliationAdjustment` table while keeping all eight historical invoices intact, and `db:generate` updates our TypeScript Prisma types.
 
 #### TALKING_POINTS: WHILE_WAITING
 
-- Additive table change preserves all 8 seeded orders and original `Math.floor` invoices.
-- Never run `db:reset` here, because reseeding now would erase the historical discrepancy we need to reconcile.
+- `db:push` alters the schema in place without wiping existing rows.
+- `db:generate` adds `reconciliationAdjustment` and `invoice.adjustments` to `@prisma/client`.
 
 #### EXPECT
 
-- Prisma reports the SQLite database is now in sync with `prisma/schema.prisma`.
+- Prisma prints `Your database is now in sync with your Prisma schema.` and `Generated Prisma Client`.
 
 #### TALKING_POINTS
 
-- Verify Prisma finished without errors or reset prompts.
+- Confirm both commands succeeded cleanly before writing the backfill script.
 
-### Card: Regenerate the Prisma client
+### Card: Decision 4 — Make the backfill idempotent by net balance
 
 > Duration: 40s
 
-#### ACTION: RUN_COMMAND
-
-- Where: Integrated terminal at the bottom
-
-```bash
-npm run db:generate
-```
-
 #### SAY
 
-Regenerating the Prisma client exposes `ReconciliationAdjustment` and `invoice.adjustments` in TypeScript for our backfill script, API route, and tests.
+Before writing the backfill script, here is our **fourth design decision**: how do we make sure running the backfill twice never creates duplicate adjustments?
 
-#### TALKING_POINTS: WHILE_WAITING
+A simple `isReconciled` boolean flag on the invoice can easily get out of sync if rules change later.
 
-- Regenerates `@prisma/client` so our backfill script, API route, and tests get full type safety.
+Instead, we compute the **real remaining gap**: `canonicalTotal - (originalTotal + existingAdjustments)`. Once an adjustment is saved, the gap is zero so retries skip it automatically — and the `@unique` `idempotencyKey` (`reconcile:${inv.id}`) acts as a second safety net in SQLite.
 
-#### EXPECT
+### Card: Create prisma/reconcileInvoices.ts and load orders
 
-- Prisma prints `Generated Prisma Client` cleanly.
-
-#### TALKING_POINTS
-
-- Confirm generation succeeded before writing the backfill script.
-
-### Card: Decision 4 — Guarantee backfill idempotency
-
-> Duration: 50s
-
-#### SAY
-
-Before writing the backfill script, here is our **fourth judgment call**: how should we guarantee **idempotency** when the reconciliation script is re-run?
-
-Adding a simple boolean `reconciled` flag on `Invoice` is fragile — it only records that a script ran once, without checking whether the current ledger balance actually matches the canonical total, especially if another adjustment is ever added later.
-
-Instead, I'll compute the **net-balance delta** — `canonical.totalCents - (invoice.totalCents + existingAdj)` — skip whenever the delta is zero, and pair that with a deterministic `idempotencyKey` (`reconcile:${invoice.id}`). Sequential retries safely become no-ops, and the unique key prevents duplicate rows at the database level, though concurrent runners would need transaction locking if we ever ran multiple workers in parallel.
-
-### Card: Create reconcileInvoices.ts and query orders
-
-> Duration: 50s
+> Duration: 45s
 
 #### ACTION: CREATE_FILE
 
@@ -895,80 +725,44 @@ Instead, I'll compute the **net-balance delta** — `canonical.totalCents - (inv
 
 - File: `prisma/reconcileInvoices.ts`
 - Target: Main editor pane; Top of new file
-- Lines: 1-8
+- Lines: 1-10
 
 ```ts startLine=1
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../src/lib/prisma";
 import { calculateCanonicalTotals } from "../src/lib/pricing/canonicalPricing";
 
-export async function reconcileAllInvoices(db: PrismaClient) {
+export async function reconcileAllInvoices(db = prisma) {
   const orders = await db.order.findMany({
     include: { items: true, invoice: { include: { adjustments: true } } },
     orderBy: { id: "asc" },
   });
-```
-
-#### SAY
-
-Accepting `PrismaClient` as an argument lets both the CLI and Vitest run the exact same reconciliation logic, and ordering by `id` keeps the output deterministic.
-
-#### TALKING_POINTS
-
-- Accepts `db: PrismaClient` as a parameter so both the CLI and Vitest can invoke the exact same function.
-- `orderBy: { id: "asc" }` keeps changed order IDs deterministic.
-
-### Card: Initialize tracking arrays and compute canonical totals
-
-> Duration: 50s
-
-#### CODE: INSERT
-
-- File: `prisma/reconcileInvoices.ts`
-- Target: Main editor pane; Inside `reconcileAllInvoices`, after the `orders` query
-- Lines: 10-21
-
-```ts startLine=10
   const updated: string[] = [];
   const adjusted: string[] = [];
-
-  for (const order of orders) {
-    const invoice = order.invoice;
-    if (!invoice) continue;
-
-    const canonical = calculateCanonicalTotals(
-      order.items,
-      order.discountPercent,
-      order.taxRatePercent
-    );
 ```
 
 #### SAY
 
-Tracking `updated` and `adjusted` order IDs separately makes every backfill run auditable, and each order's canonical total becomes the target balance for its invoice.
+Exporting `reconcileAllInvoices` with a default `prisma` client lets us run it both from the command line and directly inside our automated test. We load every order with its items, invoice, and any existing adjustments, and track which order IDs were updated or adjusted.
 
-#### TALKING_POINTS
+### Card: Handle mutable DRAFT and PENDING invoices
 
-- Returning changed order IDs makes every run auditable and easy to verify in tests.
-
-### Card: Update mutable DRAFT and PENDING invoices in place
-
-> Duration: 55s
+> Duration: 45s
 
 #### CODE: INSERT
 
 - File: `prisma/reconcileInvoices.ts`
-- Target: Main editor pane; Inside the `for (const order of orders)` loop, after `canonical`
-- Lines: 23-34
+- Target: Main editor pane; Inside `reconcileAllInvoices`, after `const adjusted`
+- Lines: 12-23
 
-```ts startLine=23
-    if (invoice.status !== "ISSUED") {
-      const hasDiff =
-        invoice.discountCents !== canonical.discountCents ||
-        invoice.taxCents !== canonical.taxCents ||
-        invoice.totalCents !== canonical.totalCents;
+```ts startLine=12
+  for (const order of orders) {
+    const inv = order.invoice;
+    if (!inv) continue;
+    const canonical = calculateCanonicalTotals(order.items, order.discountPercent, order.taxRatePercent);
 
-      if (hasDiff) {
-        await db.invoice.update({ where: { id: invoice.id }, data: canonical });
+    if (inv.status !== "ISSUED") {
+      if (inv.discountCents !== canonical.discountCents || inv.taxCents !== canonical.taxCents) {
+        await db.invoice.update({ where: { id: inv.id }, data: canonical });
         updated.push(order.id);
       }
       continue;
@@ -977,91 +771,33 @@ Tracking `updated` and `adjusted` order IDs separately makes every backfill run 
 
 #### SAY
 
-Mutable `DRAFT` and `PENDING` invoices can be corrected in place, and comparing discount, tax, and total ensures we only write rows that actually differ from canonical.
+For any `DRAFT` or `PENDING` invoice whose discount or tax differs from canonical pricing, we update its stored amounts in place and record the order ID in `updated`. Clean orders like `A02` and `A03` are skipped.
 
-#### TALKING_POINTS
-
-- Only updates rows that actually differ, keeping `A02` and `A03` untouched.
-- Checking component fields (`discountCents`, `taxCents`, `totalCents`) ensures subtotal/discount/tax stay consistent too.
-
-### Card: Compute existing adjustments and net-balance delta
-
-> Duration: 45s
-
-#### CODE: INSERT
-
-- File: `prisma/reconcileInvoices.ts`
-- Target: Main editor pane; Inside the `for` loop, after the `if (invoice.status !== "ISSUED")` block
-- Lines: 36-41
-
-```ts startLine=36
-    const existingAdj = invoice.adjustments.reduce(
-      (sum, a) => sum + a.amountCents,
-      0
-    );
-    const delta = canonical.totalCents - (invoice.totalCents + existingAdj);
-    if (delta === 0) continue;
-```
-
-#### SAY
-
-For **ISSUED** invoices, summing prior adjustments before computing `delta` ensures exact invoices and already-reconciled balances skip cleanly with zero changes.
-
-#### TALKING_POINTS
-
-- `delta === 0` skips already-exact issued invoices (`A01`) and already-reconciled invoices on subsequent runs.
-- Original `invoice.totalCents` is never modified.
-
-### Card: Create the adjustment record and return results
+### Card: Append adjustments for ISSUED invoices and add CLI entry
 
 > Duration: 55s
-
-#### CODE: INSERT
-
-- File: `prisma/reconcileInvoices.ts`
-- Target: Main editor pane; After `if (delta === 0) continue;`, closing the loop and `reconcileAllInvoices`
-- Lines: 43-55
-
-```ts startLine=43
-    await db.reconciliationAdjustment.create({
-      data: {
-        invoiceId: invoice.id,
-        amountCents: delta,
-        reason: "Canonical rounding reconciliation",
-        idempotencyKey: `reconcile:${invoice.id}`,
-      },
-    });
-    adjusted.push(order.id);
-  }
-
-  return { updated, adjusted };
-}
-```
-
-#### SAY
-
-When a non-zero delta remains, we append a signed adjustment entry keyed by `reconcile:${invoice.id}` and return both changed order ID lists for verification.
-
-#### TALKING_POINTS
-
-- Deterministic `reconcile:${invoice.id}` key prevents duplicate adjustment inserts at the DB constraint level.
-
-### Card: Add the CLI entry point and save reconcileInvoices.ts
-
-> Duration: 45s
 
 #### CODE: APPEND
 
 - File: `prisma/reconcileInvoices.ts`
-- Target: Main editor pane; Bottom of `prisma/reconcileInvoices.ts`, after `reconcileAllInvoices`
-- Lines: 57-62
+- Target: Main editor pane; End of `reconcileAllInvoices` and CLI entrypoint
+- Lines: 25-39
 
-```ts startLine=57
+```ts startLine=25
+    const adjSum = inv.adjustments.reduce((s, a) => s + a.amountCents, 0);
+    const delta = canonical.totalCents - (inv.totalCents + adjSum);
+    if (delta === 0) continue;
+
+    await db.reconciliationAdjustment.create({
+      data: { invoiceId: inv.id, amountCents: delta, reason: "Canonical rounding reconciliation", idempotencyKey: `reconcile:${inv.id}` },
+    });
+    adjusted.push(order.id);
+  }
+  return { updated, adjusted };
+}
+
 if (process.argv[1]?.endsWith("reconcileInvoices.ts")) {
-  const prisma = new PrismaClient();
-  reconcileAllInvoices(prisma)
-    .then((res) => console.log("Reconciliation result:", res))
-    .finally(() => prisma.$disconnect());
+  reconcileAllInvoices().then((r) => console.log("Reconciliation:", r)).finally(() => prisma.$disconnect());
 }
 ```
 
@@ -1072,15 +808,11 @@ if (process.argv[1]?.endsWith("reconcileInvoices.ts")) {
 
 #### SAY
 
-Guarding the CLI entry point lets us execute the backfill directly from the terminal while allowing Vitest to import `reconcileAllInvoices` without side effects.
+For `ISSUED` invoices, we never call `db.invoice.update`. We sum any existing adjustments, compute the remaining `delta`, and only insert a `ReconciliationAdjustment` row when `delta` is non-zero. The bottom guard runs the backfill only when invoked as a CLI script, not when imported by Vitest.
 
-#### TALKING_POINTS
+### Card: Register db:reconcile in package.json
 
-- Always disconnects `PrismaClient` in `finally`.
-
-### Card: Register the db:reconcile script in package.json
-
-> Duration: 40s
+> Duration: 35s
 
 #### ACTION: OPEN_FILE
 
@@ -1091,7 +823,7 @@ Guarding the CLI entry point lets us execute the backfill directly from the term
 #### CODE: INSERT
 
 - File: `package.json`
-- Target: Main editor pane; Inside `"scripts"`, immediately after `"db:seed": "tsx prisma/seed.ts",`
+- Target: Main editor pane; Inside `"scripts"`, immediately after `"db:seed"`
 - Lines: 17-17
 
 ```json startLine=17
@@ -1105,19 +837,15 @@ Guarding the CLI entry point lets us execute the backfill directly from the term
 
 #### SAY
 
-Registering `db:reconcile` mirrors `db:seed` so engineers and Finance Ops have a repeatable command to run historical reconciliation.
+Adding `db:reconcile` gives Finance Ops one clean npm script to run the backfill.
 
-#### TALKING_POINTS
-
-- Mirrors `db:seed` using `tsx` so Finance Ops or engineers can run reconciliation cleanly with `npm run db:reconcile`.
-
-### Card: Run the backfill for the first time
+### Card: Run the backfill and verify idempotency live
 
 > Duration: 55s
 
 #### ACTION: RUN_COMMAND
 
-- Where: Integrated terminal at the bottom
+- Where: Second integrated terminal tab at the bottom
 
 ```bash
 npm run db:reconcile
@@ -1125,30 +853,17 @@ npm run db:reconcile
 
 #### SAY
 
-On this first run, I expect mutable orders `A06` and `A07` to be updated in place, issued orders `A04`, `A05`, and `A08` to receive negative one-cent adjustments, and round-number orders `A01`, `A02`, and `A03` to be skipped.
-
-#### TALKING_POINTS: WHILE_WAITING
-
-- Computes canonical totals for all 8 orders against the stored `Math.floor` invoices.
-- Leaves original issued totals untouched while appending adjustment entries.
+On this first run, I expect mutable orders `A06` and `A07` to be updated in place, issued orders `A04`, `A05`, and `A08` to get `-1` cent adjustments, and clean orders `A01`–`A03` to be skipped.
 
 #### EXPECT
 
 ```text
-Reconciliation result: { updated: [ 'A06', 'A07' ], adjusted: [ 'A04', 'A05', 'A08' ] }
+Reconciliation: { updated: [ 'A06', 'A07' ], adjusted: [ 'A04', 'A05', 'A08' ] }
 ```
-
-#### TALKING_POINTS
-
-- Read the actual `updated` and `adjusted` order IDs aloud and compare them with the prediction.
-
-### Card: Re-run the backfill to verify idempotency
-
-> Duration: 45s
 
 #### ACTION: RUN_COMMAND
 
-- Where: Integrated terminal at the bottom
+- Where: Second integrated terminal tab at the bottom
 
 ```bash
 npm run db:reconcile
@@ -1156,30 +871,25 @@ npm run db:reconcile
 
 #### SAY
 
-Because mutable invoices now match canonical totals and issued invoices should have a zero remaining delta, I expect both arrays to come back empty on this second run.
-
-#### TALKING_POINTS: WHILE_WAITING
-
-- Confirms sequential retries create zero duplicate adjustments and make zero redundant updates.
-- Note that the unique key blocks duplicate records at the DB level; concurrent simultaneous runs would still fail on constraint violation rather than silently merging.
+Now I'll run `npm run db:reconcile` a second time. Because the net gap is now zero for every order, I expect both arrays to come back empty — proving the backfill is safe to re-run.
 
 #### EXPECT
 
 ```text
-Reconciliation result: { updated: [], adjusted: [] }
+Reconciliation: { updated: [], adjusted: [] }
 ```
 
 #### TALKING_POINTS
 
-- Inspect the actual arrays aloud; if non-empty, investigate which order still has a non-zero delta before continuing.
+- Read both actual terminal outputs aloud before moving to Phase 4.
 
 ---
 
 ## Phase: Surface & verify
 
-### Card: Include adjustments in the order detail API
+### Card: Include adjustments in GET /api/orders/[id]
 
-> Duration: 45s
+> Duration: 40s
 
 #### ACTION: OPEN_FILE
 
@@ -1190,15 +900,11 @@ Reconciliation result: { updated: [], adjusted: [] }
 #### CODE: REPLACE
 
 - File: `src/app/api/orders/[id]/route.ts`
-- Target: Main editor pane; Inside `prisma.order.findUnique` `include` block, replace `invoice: true,`
-- Lines: 22-26
+- Target: Main editor pane; Inside `prisma.order.findUnique` `include`, replacing `invoice: true,`
+- Lines: 22-22
 
 ```ts startLine=22
-        invoice: {
-          include: {
-            adjustments: true,
-          },
-        },
+        invoice: { include: { adjustments: true } },
 ```
 
 #### ACTION: SAVE_FILE
@@ -1208,13 +914,9 @@ Reconciliation result: { updated: [], adjusted: [] }
 
 #### SAY
 
-That brings us to **Phase 4: surfacing adjustments and verifying end to end**. Including `adjustments` on the invoice relation exposes the full audit trail in the order detail API while leaving `totals` and the integer-cent `webhook` payload untouched.
+Now for **Phase 4: surfacing adjustments and verifying everything**. Including `adjustments` here returns each invoice's audit trail in the order detail JSON while leaving the existing `totals` and integer-cent `webhook` contract unchanged.
 
-#### TALKING_POINTS
-
-- Adds `invoice.adjustments` to `GET /api/orders/[id]` without changing `totals` or the `webhook` contract.
-
-### Card: Import Alert and load adjustments in the order detail page
+### Card: Load adjustments and compute adjTotal in OrderDetailPage
 
 > Duration: 50s
 
@@ -1227,7 +929,7 @@ That brings us to **Phase 4: surfacing adjustments and verifying end to end**. I
 #### CODE: INSERT
 
 - File: `src/app/orders/[id]/page.tsx`
-- Target: Main editor pane; Immediately after `import { StatusBadge } from "@/components/StatusBadge";`
+- Target: Main editor pane; Imports section, immediately after `StatusBadge`
 - Lines: 18-18
 
 ```tsx startLine=18
@@ -1237,75 +939,49 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 #### CODE: REPLACE
 
 - File: `src/app/orders/[id]/page.tsx`
-- Target: Main editor pane; Inside `prisma.order.findUnique` `include` block, replace `invoice: true,`
-- Lines: 56-60
+- Target: Main editor pane; Inside `prisma.order.findUnique` `include`, replacing `invoice: true,`
+- Lines: 56-56
 
 ```tsx startLine=56
-      invoice: {
-        include: {
-          adjustments: true,
-        },
-      },
+      invoice: { include: { adjustments: true } },
 ```
-
-#### SAY
-
-Loading `invoice.adjustments` on the server-rendered order detail page lets us reuse the existing `Alert` component to surface reconciled balances alongside the immutable invoice record.
-
-#### TALKING_POINTS
-
-- Reuses the existing `Alert` UI component (`variant="success"`) already in the design system.
-
-### Card: Compute adjustment total and net balance in page.tsx
-
-> Duration: 45s
 
 #### CODE: INSERT
 
 - File: `src/app/orders/[id]/page.tsx`
-- Target: Main editor pane; Between the `Invoice Total` closing `</div>` and the `Invoice Metadata` `<div>`
-- Lines: 315-321
+- Target: Main editor pane; Immediately after `rawItemsSubtotalCents`
+- Lines: 81-81
 
-```tsx startLine=315
-                {order.invoice.adjustments.length > 0 ? (() => {
-                  const adjTotal = order.invoice.adjustments.reduce(
-                    (s, a) => s + a.amountCents,
-                    0
-                  );
-                  const netTotal = order.invoice.totalCents + adjTotal;
-                  return (
+```tsx startLine=81
+  const adjTotal = order.invoice?.adjustments.reduce((s, a) => s + a.amountCents, 0) ?? 0;
 ```
 
 #### SAY
 
-Summing adjustments separately lets Finance Ops see both the untouched original issued total and the resulting net balance on the same card.
+We import our `Alert` UI component, load `invoice.adjustments` in the page query, and sum their cent deltas once in `adjTotal` so the JSX stays clean.
 
-#### TALKING_POINTS
-
-- Keeps the original `Invoice Total` untouched above so Finance Ops sees both the issued amount and the reconciled net balance.
-
-### Card: Render the reconciliation Alert and save page.tsx
+### Card: Render the reconciliation alert banner and save
 
 > Duration: 50s
 
 #### CODE: INSERT
 
 - File: `src/app/orders/[id]/page.tsx`
-- Target: Main editor pane; Immediately after `return (` inside the adjustments block
-- Lines: 322-332
+- Target: Main editor pane; Inside the Stored Invoice card, right after the `Invoice Total` row and before `Invoice Metadata`
+- Lines: 312-322
 
-```tsx startLine=322
-                    <Alert variant="success">
-                      <AlertTitle>
-                        Reconciliation Adjustment: {adjTotal > 0 ? "+" : ""}
-                        {formatCents(adjTotal)} ({adjTotal}c)
-                      </AlertTitle>
-                      <AlertDescription>
-                        Reconciled Net Total: {formatCents(netTotal)} ({netTotal}c)
-                      </AlertDescription>
-                    </Alert>
-                  );
-                })() : null}
+```tsx startLine=312
+                {order.invoice.adjustments.length > 0 && (
+                  <Alert variant="success">
+                    <AlertTitle>
+                      Reconciliation Adjustment: {adjTotal > 0 ? "+" : ""}
+                      {formatCents(adjTotal)} ({adjTotal}c)
+                    </AlertTitle>
+                    <AlertDescription>
+                      Reconciled Net Total: {formatCents(order.invoice.totalCents + adjTotal)} ({order.invoice.totalCents + adjTotal}c)
+                    </AlertDescription>
+                  </Alert>
+                )}
 ```
 
 #### ACTION: SAVE_FILE
@@ -1315,16 +991,11 @@ Summing adjustments separately lets Finance Ops see both the untouched original 
 
 #### SAY
 
-Showing both dollars and signed integer cents makes the adjustment auditable at a glance, while orders with zero adjustments stay visually clean.
+When an issued invoice has adjustments, Finance Ops sees both the untouched original total and a green banner with the adjustment and reconciled net total. Orders without adjustments render no banner.
 
-#### TALKING_POINTS
+### Card: Create reconciliation.test.ts with imports and baseline maps
 
-- `formatCents(-1)` outputs `-$0.01`, so negative credits display cleanly without a double sign, while positive deltas get an explicit `+`.
-- Orders with no adjustments (`A01`, `A06`, `A07`) render no alert banner.
-
-### Card: Create reconciliation.test.ts with imports and teardown
-
-> Duration: 45s
+> Duration: 50s
 
 #### ACTION: CREATE_FILE
 
@@ -1336,7 +1007,7 @@ Showing both dollars and signed integer cents makes the adjustment auditable at 
 
 - File: `tests/reconciliation.test.ts`
 - Target: Main editor pane; Top of new file
-- Lines: 1-10
+- Lines: 1-18
 
 ```ts startLine=1
 import { afterAll, describe, expect, it } from "vitest";
@@ -1349,119 +1020,61 @@ import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 import { reconcileAllInvoices } from "../prisma/reconcileInvoices";
 
 afterAll(() => prisma.$disconnect());
-```
 
-#### SAY
-
-Next, we prove every pricing and ledger invariant automatically by importing all four pricing surfaces, the webhook builder, our shared Prisma client, and `reconcileAllInvoices` into one Vitest suite with clean teardown.
-
-#### TALKING_POINTS
-
-- Tests all four calculation entry points plus the database reconciliation state in one suite.
-
-### Card: Add the two fractional pricing test cases
-
-> Duration: 45s
-
-#### CODE: INSERT
-
-- File: `tests/reconciliation.test.ts`
-- Target: Main editor pane; Below `afterAll`
-- Lines: 12-19
-
-```ts startLine=12
-describe("Pricing reconciliation & immutability", () => {
-  it("matches UI, API, Invoice, and Webhook to 0 cents on fractional orders", () => {
-    for (const [price, disc, tax, expected] of [
-      [333, 15, 8.25, 919],
-      [499, 15, 10, 1399],
-    ]) {
-      const items = Array.from({ length: 3 }, () => ({ unitPriceCents: price, quantity: 1 }));
-      const api = calculateOrderApiTotals(items, disc, tax);
-```
-
-#### SAY
-
-These two cases capture our flagship drifting orders — `A05` at `919` cents and `A04` at `1399` cents — where three fractional items previously produced different totals across layers.
-
-#### TALKING_POINTS
-
-- `Array.from` builds the three identical line items cleanly without repetition.
-- Mirrors orders `A05` (`15%` / `8.25%`) and `A04` (`15%` / `10%`).
-
-### Card: Assert zero-cent cross-layer parity
-
-> Duration: 45s
-
-#### CODE: INSERT
-
-- File: `tests/reconciliation.test.ts`
-- Target: Main editor pane; Inside the first `it` block, after `api`
-- Lines: 21-27
-
-```ts startLine=21
-      expect(calculateCanonicalTotals(items, disc, tax).totalCents).toBe(expected);
-      expect(calculateCartDisplay(items, disc, tax).totalCents).toBe(expected);
-      expect(api.totalCents).toBe(expected);
-      expect(buildInvoiceAmounts(items, disc, tax).totalCents).toBe(expected);
-      expect(buildOrderWebhookPayload({ id: "A99", status: "DRAFT" }, api).totalCents).toBe(expected);
-    }
-  });
-```
-
-#### SAY
-
-Asserting all five outputs against `expected` proves zero-cent discrepancy across canonical math, Cart UI, Order API, invoice builder, and the integer-cent webhook payload simultaneously.
-
-#### TALKING_POINTS
-
-- Proves zero-cent discrepancy across UI, API, Invoice, and integer-cent Webhook simultaneously.
-
-### Card: Load historical orders and compute per-order totals
-
-> Duration: 45s
-
-#### CODE: INSERT
-
-- File: `tests/reconciliation.test.ts`
-- Target: Main editor pane; Inside `describe`, after the first `it` block
-- Lines: 29-38
-
-```ts startLine=29
-  it("enforces zero-cent reconciliation, ISSUED immutability, and backfill idempotency", async () => {
+describe("Billing reconciliation", () => {
+  it("proves 0-cent parity across all layers, ISSUED immutability, and idempotency", async () => {
     const orders = await prisma.order.findMany({
       include: { items: true, invoice: { include: { adjustments: true } } },
     });
     const issuedOriginals: Record<string, number> = { A01: 1980, A04: 1400, A05: 920, A08: 4051 };
-
-    for (const order of orders) {
-      const canonical = calculateCanonicalTotals(order.items, order.discountPercent, order.taxRatePercent).totalCents;
-      const inv = order.invoice!;
-      const adjSum = inv.adjustments.reduce((sum, a) => sum + a.amountCents, 0);
+    const expectedDrifted: Record<string, number> = { A04: 1399, A05: 919, A06: 3290, A07: 273, A08: 4050 };
 ```
 
 #### SAY
 
-Pinning `issuedOriginals` for `A01`, `A04`, `A05`, and `A08` guarantees the test catches any accidental mutation of already-issued invoices while summing each invoice's adjustment ledger.
+Next, let's write one automated test that checks all eight real orders in SQLite. We pin `issuedOriginals` so any accidental edit to an issued invoice fails immediately, and `expectedDrifted` to lock in the exact canonical totals for `A04` through `A08`.
 
-#### TALKING_POINTS
+### Card: Assert zero-cent parity across all five layers
 
-- Locks in the original issued amounts so any accidental overwrite fails immediately.
-- Depends on the database having been seeded on `main` and reconciled via `npm run db:reconcile`.
+> Duration: 50s
+
+#### CODE: INSERT
+
+- File: `tests/reconciliation.test.ts`
+- Target: Main editor pane; Inside the `it` block, after `expectedDrifted`
+- Lines: 20-30
+
+```ts startLine=20
+    for (const o of orders) {
+      const canonical = calculateCanonicalTotals(o.items, o.discountPercent, o.taxRatePercent).totalCents;
+      const api = calculateOrderApiTotals(o.items, o.discountPercent, o.taxRatePercent);
+      const inv = o.invoice!;
+      const adjSum = inv.adjustments.reduce((s, a) => s + a.amountCents, 0);
+
+      if (expectedDrifted[o.id]) expect(canonical).toBe(expectedDrifted[o.id]);
+      expect(calculateCartDisplay(o.items, o.discountPercent, o.taxRatePercent).totalCents).toBe(canonical);
+      expect(api.totalCents).toBe(canonical);
+      expect(buildInvoiceAmounts(o.items, o.discountPercent, o.taxRatePercent).totalCents).toBe(canonical);
+      expect(buildOrderWebhookPayload(o, api).totalCents).toBe(canonical);
+```
+
+#### SAY
+
+For every order, we verify that the Cart UI, Order API, invoice builder, and integer-cent webhook all match the exact canonical total down to zero cents.
 
 ### Card: Assert immutability, backfill idempotency, and save
 
-> Duration: 50s
+> Duration: 45s
 
 #### CODE: APPEND
 
 - File: `tests/reconciliation.test.ts`
-- Target: Main editor pane; Inside the `for` loop, closing the loop, second `it`, and `describe`
-- Lines: 40-51
+- Target: Main editor pane; Inside the `for` loop, closing the loop, `it`, and `describe`
+- Lines: 32-43
 
-```ts startLine=40
+```ts startLine=32
       if (inv.status === "ISSUED") {
-        expect(inv.totalCents).toBe(issuedOriginals[order.id]);
+        expect(inv.totalCents).toBe(issuedOriginals[o.id]);
         expect(inv.totalCents + adjSum).toBe(canonical);
       } else {
         expect(inv.totalCents).toBe(canonical);
@@ -1469,7 +1082,7 @@ Pinning `issuedOriginals` for `A01`, `A04`, `A05`, and `A08` guarantees the test
       }
     }
 
-    expect(await reconcileAllInvoices(prisma)).toEqual({ updated: [], adjusted: [] });
+    expect(await reconcileAllInvoices()).toEqual({ updated: [], adjusted: [] });
   });
 });
 ```
@@ -1481,74 +1094,40 @@ Pinning `issuedOriginals` for `A01`, `A04`, `A05`, and `A08` guarantees the test
 
 #### SAY
 
-This finishes both halves of our accounting invariant across all eight seeded orders and re-invokes `reconcileAllInvoices` to enforce sequential backfill idempotency automatically on every run.
+Finally, we check that every `ISSUED` invoice kept its original total while `totalCents + adjSum` equals canonical, every draft or pending invoice matches directly with zero adjustments, and re-running `reconcileAllInvoices` does nothing.
 
-#### TALKING_POINTS
-
-- Issued invoices keep their original total while `totalCents + adjSum` matches canonical; mutable invoices match canonical directly with zero adjustments.
-- Re-running `reconcileAllInvoices` must return empty `updated` and `adjusted` arrays.
-
-### Card: Verify TypeScript compilation
-
-> Duration: 40s
-
-#### ACTION: RUN_COMMAND
-
-- Where: Integrated terminal at the bottom
-
-```bash
-npx tsc --noEmit
-```
-
-#### SAY
-
-I expect strict TypeScript compilation to exit cleanly with zero errors across the application, the generated Prisma types, the backfill script, and the new test suite.
-
-#### TALKING_POINTS: WHILE_WAITING
-
-- Checks all modified files, the new `ReconciliationAdjustment` Prisma types, and the new test suite without touching `.next`.
-
-#### EXPECT
-
-- Exits with code `0` and no compiler errors.
-
-#### TALKING_POINTS
-
-- Confirm clean compilation aloud; if any type error appears, fix it live before running tests.
-
-### Card: Run the full automated test suite
-
-> Duration: 55s
-
-#### ACTION: RUN_COMMAND
-
-- Where: Integrated terminal at the bottom
-
-```bash
-npm test
-```
-
-#### SAY
-
-Against our reconciled database, I expect all three test files and seven tests to pass — covering baseline round orders, the integer-cent webhook contract, fractional cross-layer parity, issued immutability, and backfill idempotency.
-
-#### TALKING_POINTS: WHILE_WAITING
-
-- `tests/orderPricing.test.ts` checks the baseline round-number cases.
-- `tests/webhookContract.test.ts` guards the external integer-cent webhook payload.
-- `tests/reconciliation.test.ts` checks 0-cent parity on 2 fractional cases plus the live reconciled SQLite rows and backfill idempotency.
-
-#### EXPECT
-
-- 3 test files passed (`orderPricing.test.ts`, `webhookContract.test.ts`, `reconciliation.test.ts`), 7 tests passed.
-
-#### TALKING_POINTS
-
-- Read the actual pass/fail summary aloud; do not claim green until verified.
-
-### Card: Restart the dev server to load the updated Prisma client
+### Card: Run TypeScript check and full test suite
 
 > Duration: 50s
+
+#### ACTION: RUN_COMMAND
+
+- Where: Second integrated terminal tab at the bottom
+
+```bash
+npx tsc --noEmit && npm test
+```
+
+#### SAY
+
+I expect TypeScript to compile with zero errors and all three test files — six tests in total — to pass across pricing, webhook contract, and reconciliation.
+
+#### TALKING_POINTS: WHILE_WAITING
+
+- Checks all types including the new `ReconciliationAdjustment` model, then runs Vitest across `orderPricing.test.ts`, `webhookContract.test.ts`, and `reconciliation.test.ts`.
+
+#### EXPECT
+
+- `tsc` exits with code `0`.
+- 3 test files passed, 6 tests passed.
+
+#### TALKING_POINTS
+
+- Read the actual compiler and Vitest summary aloud before restarting the dev server.
+
+### Card: Restart the dev server to reload Prisma Client
+
+> Duration: 45s
 
 #### ACTION: SWITCH_TERMINAL
 
@@ -1565,11 +1144,7 @@ npm run dev
 
 #### SAY
 
-Because `src/lib/prisma.ts` caches `PrismaClient` on `globalThis` during development, the earlier server process still holds the pre-migration client. Restarting reloads `ReconciliationAdjustment`, and I expect Next.js to come back up cleanly on port 3000.
-
-#### TALKING_POINTS: WHILE_WAITING
-
-- Restarting avoids stale `PrismaClient` schema errors when `OrderDetailPage` and `/api/orders/[id]` query `invoice.adjustments`.
+Because Next.js caches `PrismaClient` in memory during development, the running server still holds the old schema without `adjustments`. Restarting reloads the updated client, and I expect the app to come back up on port 3000.
 
 #### EXPECT
 
@@ -1579,9 +1154,9 @@ Because `src/lib/prisma.ts` caches `PrismaClient` on `globalThis` during develop
 
 - Wait for `Ready` before minimizing Grok Build and switching to Chrome.
 
-### Card: Verify reconciled issued order A05 in Chrome
+### Card: Verify reconciled order A05 in Chrome
 
-> Duration: 55s
+> Duration: 50s
 
 #### ACTION: SWITCH_APP
 
@@ -1596,25 +1171,25 @@ Because `src/lib/prisma.ts` caches `PrismaClient` on `globalThis` during develop
 
 #### SAY
 
-For issued order **A05**, I expect the Cart UI and Order API to agree at `$9.19`, the Stored Invoice to keep its original `$9.20` issued total untouched, and a green reconciliation banner displaying the `-1c` adjustment and `$9.19` reconciled net total.
+Back on issued order **A05**, I expect the Cart UI and Order API to agree at `$9.19`, the Stored Invoice to keep its original `$9.20` untouched, and a green banner showing the `-1c` adjustment and `$9.19` reconciled net total.
 
 #### EXPECT
 
 | Field | Expected |
 |---|---:|
 | Cart UI Summary | $9.19 |
-| Order API & Webhook | $9.19 (`totalCents: 919`, integer cents JSON) |
+| Order API & Webhook | $9.19 (`totalCents: 919`, whole cents JSON) |
 | Stored Invoice (original `ISSUED`) | $9.20 (`920 cents`) |
 | Alert Title | `Reconciliation Adjustment: -$0.01 (-1c)` |
 | Alert Description | `Reconciled Net Total: $9.19 (919c)` |
 
 #### TALKING_POINTS
 
-- Compare each actual rendered figure aloud; highlight original issued immutability alongside exact net-balance parity.
+- Compare each actual number aloud; highlight that `INV-A05` was never overwritten.
 
-### Card: Verify updated pending order A06 and the order API JSON
+### Card: Verify pending order A06 and the order API JSON
 
-> Duration: 55s
+> Duration: 50s
 
 #### ACTION: OPEN_BROWSER
 
@@ -1624,11 +1199,11 @@ For issued order **A05**, I expect the Cart UI and Order API to agree at `$9.19`
 
 #### SAY
 
-Because **A06** is a mutable **PENDING** order, I expect all three billing surfaces to agree at `$32.90` in place with no adjustment banner.
+For mutable **PENDING** order **A06**, I expect all three cards to agree directly at `$32.90` with no adjustment banner.
 
 #### EXPECT
 
-- `A06` (`PENDING`): Cart UI `$32.90`, Order API `$32.90` (`3290c`), Stored Invoice `$32.90` (`3290c`), and no adjustment alert banner.
+- `A06` (`PENDING`): Cart UI `$32.90`, Order API `$32.90`, Stored Invoice `$32.90`, no alert banner.
 
 #### ACTION: OPEN_BROWSER
 
@@ -1638,19 +1213,19 @@ Because **A06** is a mutable **PENDING** order, I expect all three billing surfa
 
 #### SAY
 
-In the raw order API response, I expect `invoice.adjustments` to expose the reconciliation record while `totals` and `webhook` stay strictly integer cents.
+And in the raw `/api/orders/A05` JSON, I expect `invoice.adjustments` to show the `-1c` audit entry while `totals` and `webhook` stay whole cents (`919`).
 
 #### EXPECT
 
-- JSON response contains `totals.totalCents: 919`, `webhook.totalCents: 919` (integer cents), `invoice.totalCents: 920`, and `invoice.adjustments` with one entry (`amountCents: -1`, `reason: "Canonical rounding reconciliation"`, `idempotencyKey: "reconcile:..."`).
+- `totals.totalCents: 919`, `webhook.totalCents: 919`, `invoice.totalCents: 920`, and one adjustment (`amountCents: -1`, `reason: "Canonical rounding reconciliation"`).
 
 #### TALKING_POINTS
 
-- Read the key actual JSON fields aloud to confirm API surfacing and webhook contract preservation.
+- Read the key JSON fields aloud to confirm both API surfacing and webhook contract preservation.
 
-### Card: Return to Grok Build and confirm final workspace state
+### Card: Return to Grok Build and confirm final state
 
-> Duration: 30s
+> Duration: 25s
 
 #### ACTION: SWITCH_APP
 
@@ -1664,46 +1239,40 @@ In the raw order API response, I expect `invoice.adjustments` to expose the reco
 
 #### SAY
 
-Once the live UI and API match our expectations, keeping the test output visible provides a clean final state before wrapping up.
+With the live UI and API verified, let's keep our passing test output on screen as we wrap up.
 
 ---
 
 ## Phase: Epilogue
 
-### Card: Reflect on the approach and key decisions
-
-> Duration: 50s
-
-#### SAY
-
-Stepping back, the core of this reconciliation wasn't adjusting formatting on one screen — it was establishing **one canonical integer-cent pricing policy** and applying it consistently across the storefront UI, order API, and invoice service without breaking the integer-cent webhook contract.
-
-Four decisions shaped the design: **order-level rounding** to eliminate multi-line drift, **sharing the pure cent calculation** in the frontend instead of maintaining browser float math, using an **append-only adjustment ledger** so issued invoices remain strictly immutable, and driving backfill idempotency from the **net-balance delta plus a unique key** rather than a fragile boolean flag.
-
-### Card: Contrast with novice traps and note current limitations
-
-> Duration: 50s
-
-#### SAY
-
-A less experienced engineer often falls into one of four traps here: patching only the checkout UI while leaving the API and database out of sync, running a blanket update that overwrites already-issued customer invoices, writing a one-off backfill that stacks duplicate adjustments on retries, or switching webhook totals to decimals and breaking downstream consumers.
-
-As for limitations: our current idempotency key (`reconcile:${invoice.id}`) scopes one reconciliation event per invoice and guarantees safe sequential retries, but concurrent backfill workers or future multi-event adjustments would need database transactions, row locking, and event-scoped keys. Rates also still use standard JavaScript numbers rather than an arbitrary-precision decimal library.
-
-### Card: Share future directions and end the recording
+### Card: Recap the fix and key decisions
 
 > Duration: 45s
 
 #### SAY
 
-Looking ahead, this ledger structure opens clean next steps: supporting **sequential partial refunds** where order-level discounts and taxes must be prorated without over-refunding or mutating issued invoices, **hardening webhook delivery** with retries, idempotency headers, and cryptographic signing, and expanding into **multi-rate tax rules, multi-currency minor units, or finance audit reporting**.
+Stepping back, the real fix wasn't tweaking display formatting on one page — it was creating **one shared whole-cent pricing rule** and using it everywhere across the Cart UI, Order API, and invoice service without breaking the integer-cent webhook.
+
+Four decisions guided the work: **rounding once at the order level** so multi-item carts don't drift, **sharing that pure function with the frontend** to eliminate browser floats, using an **append-only adjustment table** so issued invoices stay untouched, and basing **backfill idempotency on the remaining net balance plus a unique key** instead of a boolean flag.
+
+### Card: Common mistakes, limits, and next steps
+
+> Duration: 55s
+
+#### SAY
+
+Common mistakes on a task like this are patching only the checkout UI, overwriting already-issued invoices with a blanket update, running a backfill that stacks duplicate adjustments on retry, or switching webhook fields to decimals.
+
+As for limits: our `reconcile:${inv.id}` key makes sequential retries safe, but parallel workers or multiple future adjustments would need database transactions and event-specific keys, and percentage rates still use standard JavaScript numbers rather than an arbitrary-precision decimal library.
+
+Natural next steps would be supporting **partial refunds** without mutating issued invoices, adding **webhook retries and signing**, and expanding to **multi-currency minor units**.
 
 Everything is saved and verified. Thanks for watching.
 
 #### TALKING_POINTS
 
 - Finish speaking completely and pause 1–2 seconds BEFORE bringing TaskRecorder to the front.
-- Bring TaskRecorder forward, click **Stop Recording**, and wait until its status returns to **Idle**.
+- Click **Stop Recording** in TaskRecorder and wait until status returns to **Idle**.
 
 ---
 
@@ -1720,7 +1289,7 @@ Everything is saved and verified. Thanks for watching.
   - **Domain & Main App:** Match Studio exactly (`Main App`: `Grok Build`).
   - **Topology (chronological, only `LOOKUP` / `CREATE` / `MODIFY`; exclude Finder, TaskRecorder, Accessibility Inspector, and TextEdit notes):**
     1. `Google Chrome` — `LOOKUP` (inspect Order Directory, clean order A01, and drifting order A05)
-    2. `Grok Build` — `MODIFY` (run baseline tests, inspect root causes, create `canonicalPricing.ts`, refactor pricing layers, update Prisma schema, create & run `reconcileInvoices.ts`, update API/UI, add `reconciliation.test.ts`, run `tsc`, `npm test`, restart dev server)
+    2. `Grok Build` — `MODIFY` (tour repo, run baseline tests, inspect root causes, create `canonicalPricing.ts`, refactor pricing layers, update Prisma schema, create & run `reconcileInvoices.ts`, update API/UI, add `reconciliation.test.ts`, run `tsc` and `npm test`, restart dev server)
     3. `Google Chrome` — `LOOKUP` (verify reconciled A05, updated A06, and `/api/orders/A05` JSON)
     4. `Grok Build` — `LOOKUP` (confirm passing test output and deliver epilogue)
   - **Request:** Exact approved Goal string from Studio (identical to TextEdit note and TaskRecorder).
