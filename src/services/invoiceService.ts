@@ -49,6 +49,9 @@ export async function createInvoiceForOrder(orderId: string) {
   });
 
   if (!order) {
+    if () {
+      
+    }
     throw new Error(`Order not found: ${orderId}`);
   }
 
