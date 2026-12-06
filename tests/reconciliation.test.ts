@@ -15,7 +15,12 @@ describe("Billing reconciliation", () => {
     const orders = await prisma.order.findMany({
       include: { items: true, invoice: { include: { adjustments: true } } },
     });
-    const issuedOriginals: Record<string, number> = { A01: 1980, A04: 1400, A05: 920, A08: 4051 };
+    const issuedOriginals: Record<string, number> = {
+      A01: 1980,
+      A04: 1400,
+      A05: 920,
+      A08: 4051,
+    };
 
     for (const o of orders) {
       const args = [o.items, o.discountPercent, o.taxRatePercent] as const;
