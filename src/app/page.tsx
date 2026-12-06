@@ -8,6 +8,7 @@ import {
   Layers,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { sumBy } from "@/lib/utils";
 import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { formatCents, formatDateTime } from "@/lib/formatters/currency";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -49,7 +50,7 @@ export default async function OrdersOverviewPage() {
       order.discountPercent,
       order.taxRatePercent
     ),
-    totalUnits: order.items.reduce((sum, item) => sum + item.quantity, 0),
+    totalUnits: sumBy(order.items, (item) => item.quantity),
   }));
 
   const issuedCount = enrichedOrders.filter(

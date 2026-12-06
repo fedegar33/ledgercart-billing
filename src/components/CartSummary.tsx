@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { sumBy } from "@/lib/utils";
 import {
   calculateCartDisplay,
   type CartLineItem,
@@ -27,7 +28,7 @@ export function CartSummary({
   taxRatePercent,
 }: CartSummaryProps) {
   const summary = calculateCartDisplay(items, discountPercent, taxRatePercent);
-  const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
+  const totalUnits = sumBy(items, (item) => item.quantity);
 
   return (
     <Card className="flex flex-col gap-5 py-5">

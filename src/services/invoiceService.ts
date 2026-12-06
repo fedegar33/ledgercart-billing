@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { it } from "vitest";
+import { sumBy } from "@/lib/utils";
 
 export interface InvoiceLineItem {
   unitPriceCents: number;
@@ -19,10 +19,7 @@ export function buildInvoiceAmounts(
   taxRatePercent: number,
 ): InvoiceAmounts {
   // Sum all line items in integer cents at the order level
-  const subtotalCents = items.reduce(
-    (sum, item) => sum + item.unitPriceCents * item.quantity,
-    0,
-  );
+  const subtotalCents = sumBy(items, (item) => item.unitPriceCents * item.quantity);
   // Apply discount and tax with Math.floor (truncates downward)
   const discountCents = Math.floor(subtotalCents * (discountPercent / 100));
   const netCents = subtotalCents - discountCents;
