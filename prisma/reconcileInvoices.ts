@@ -47,7 +47,7 @@ export async function reconcileAllInvoices() {
   return { updated, adjusted };
 }
 
-if (process.argv[1]?.endsWith("reconcileInvoices.ts")) {
+if (!process.env.VITEST) {
   reconcileAllInvoices()
     .then(console.log)
     .finally(() => prisma.$disconnect());
