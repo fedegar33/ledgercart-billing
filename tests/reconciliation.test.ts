@@ -15,7 +15,7 @@ describe("Billing reconciliation", () => {
     const orders = await prisma.order.findMany({
       include: { items: true, invoice: { include: { adjustments: true } } },
     });
-    const issuedOriginals: Record<string, number> = {
+    const orig: Record<string, number> = {
       A01: 1980,
       A04: 1400,
       A05: 920,
@@ -24,21 +24,23 @@ describe("Billing reconciliation", () => {
 
     for (const o of orders) {
       const args = [o.items, o.discountPercent, o.taxRatePercent] as const;
-      const canonical = calculateCanonicalTotals(...args).totalCents;
+      const c = calculateCanonicalTotals(...args).totalCents;
       const api = calculateOrderApiTotals(...args);
       const inv = o.invoice!;
-      const adjSum = sumBy(inv.adjustments, (a) => a.amountCents);
+      const adj = sumBy(inv.adjustments, (a) => a.amountCents);
 
-      expect(calculateCartDisplay(...args).totalCents).toBe(canonical);
-      expect(api.totalCents).toBe(canonical);
-      expect(buildInvoiceAmounts(...args).totalCents).toBe(canonical);
-      expect(buildOrderWebhookPayload(o, api).totalCents).toBe(canonical);
+      expect([
+        calculateCartDisplay(...args).totalCents,
+        api.totalCents,
+        buildInvoiceAmounts(...args).totalCents,
+        buildOrderWebhookPayload(o, api).totalCents,
+      ]).toEqual([c, c, c, c]);
 
       if (inv.status === "ISSUED") {
-        expect(inv.totalCents).toBe(issuedOriginals[o.id]);
-        expect(inv.totalCents + adjSum).toBe(canonical);
+        expect(inv.totalCents).toBe(orig[o.id]);
+        expect(inv.totalCents + adj).toBe(c);
       } else {
-        expect(inv.totalCents).toBe(canonical);
+        expect(inv.totalCents).toBe(c);
         expect(inv.adjustments).toHaveLength(0);
       }
     }
