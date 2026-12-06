@@ -4,18 +4,18 @@ import {
   ArrowLeft,
   Calendar,
   ChevronRight,
-  FileSpreadsheet,
   Mail,
   Percent,
 } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { sumBy } from "@/lib/utils";
+import { getOrderDetail } from "@/services/orderQuery";
 import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 import { formatCents, formatDateTime } from "@/lib/formatters/currency";
 import { CartSummary } from "@/components/CartSummary";
 import { OrderApiPreview } from "@/components/OrderApiPreview";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { StoredInvoiceCard } from "@/components/StoredInvoiceCard";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -24,7 +24,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import {
   Table,
   TableBody,
@@ -43,19 +42,7 @@ export default async function OrderDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-
-  const order = await prisma.order.findUnique({
-    where: { id },
-    include: {
-      items: {
-        include: {
-          product: true,
-        },
-        orderBy: { id: "asc" },
-      },
-      invoice: { include: { adjustments: true } },
-    },
-  });
+  const order = await getOrderDetail(id);
 
   if (!order) {
     notFound();
@@ -64,7 +51,7 @@ export default async function OrderDetailPage({
   const apiTotals = calculateOrderApiTotals(
     order.items,
     order.discountPercent,
-    order.taxRatePercent
+    order.taxRatePercent,
   );
   const webhookPayload = buildOrderWebhookPayload(order, apiTotals);
 
@@ -73,12 +60,11 @@ export default async function OrderDetailPage({
     quantity: item.quantity,
   }));
 
-  const totalUnits = order.items.reduce((sum, item) => sum + item.quantity, 0);
-  const rawItemsSubtotalCents = order.items.reduce(
-    (sum, item) => sum + item.unitPriceCents * item.quantity,
-    0
+  const totalUnits = sumBy(order.items, (item) => item.quantity);
+  const rawItemsSubtotalCents = sumBy(
+    order.items,
+    (item) => item.unitPriceCents * item.quantity,
   );
-  const adjTotal = order.invoice?.adjustments.reduce((s, a) => s + a.amountCents, 0) ?? 0;
 
   return (
     <div className="space-y-6">
@@ -246,108 +232,7 @@ export default async function OrderDetailPage({
           initialWebhook={webhookPayload}
         />
 
-        <Card className="flex flex-col gap-5 py-5">
-          <CardHeader className="gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle className="flex items-center gap-2 text-base whitespace-nowrap">
-                <FileSpreadsheet className="size-4 shrink-0 text-muted-foreground" />
-                Stored Invoice
-              </CardTitle>
-              {order.invoice ? (
-                <StatusBadge status={order.invoice.status} />
-              ) : null}
-            </div>
-            <CardDescription className="truncate">
-              Billing ledger record
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="flex flex-1 flex-col gap-4">
-            {order.invoice ? (
-              <>
-                <div className="space-y-2.5 text-sm">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Subtotal</span>
-                    <span className="font-mono font-medium">
-                      {formatCents(order.invoice.subtotalCents)}{" "}
-                      <span className="text-xs font-normal text-muted-foreground">
-                        ({order.invoice.subtotalCents}c)
-                      </span>
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Discount</span>
-                    <span className="font-mono font-medium text-emerald-700">
-                      -{formatCents(order.invoice.discountCents)}{" "}
-                      <span className="text-xs font-normal text-muted-foreground">
-                        ({order.invoice.discountCents}c)
-                      </span>
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-muted-foreground">Tax</span>
-                    <span className="font-mono font-medium">
-                      {formatCents(order.invoice.taxCents)}{" "}
-                      <span className="text-xs font-normal text-muted-foreground">
-                        ({order.invoice.taxCents}c)
-                      </span>
-                    </span>
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div className="flex items-baseline justify-between gap-4">
-                  <div>
-                    <span className="text-sm font-semibold">Invoice Total</span>
-                    <p className="font-mono text-xs text-muted-foreground">
-                      Ledger amount: {order.invoice.totalCents} cents
-                    </p>
-                  </div>
-                  <span className="font-mono text-2xl font-semibold tracking-tight">
-                    {formatCents(order.invoice.totalCents)}
-                  </span>
-                </div>
-
-                {order.invoice.adjustments.length > 0 && (
-                  <Alert variant="success">
-                    <AlertTitle>
-                      Reconciliation Adjustment: {adjTotal > 0 ? "+" : ""}
-                      {formatCents(adjTotal)} ({adjTotal}c)
-                    </AlertTitle>
-                    <AlertDescription>
-                      Reconciled Net Total: {formatCents(order.invoice.totalCents + adjTotal)} ({order.invoice.totalCents + adjTotal}c)
-                    </AlertDescription>
-                  </Alert>
-                )}
-
-                <div className="rounded-lg border bg-muted/35 p-3 text-xs">
-                  <p className="mb-2 font-medium text-muted-foreground">
-                    Invoice Metadata
-                  </p>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-muted-foreground">Invoice #</span>
-                      <span className="font-mono font-medium text-foreground">
-                        {order.invoice.invoiceNumber}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-muted-foreground">Issued At</span>
-                      <span className="font-mono text-foreground">
-                        {formatDateTime(order.invoice.issuedAt)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="rounded-lg border border-dashed bg-muted/25 px-4 py-6 text-center text-sm text-muted-foreground">
-                No invoice record has been persisted for this order.
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <StoredInvoiceCard invoice={order.invoice} />
       </div>
     </div>
   );

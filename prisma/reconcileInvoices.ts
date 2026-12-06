@@ -1,5 +1,6 @@
 import { prisma } from "../src/lib/prisma";
 import { calculateCanonicalTotals } from "../src/lib/pricing/canonicalPricing";
+import { sumBy } from "../src/lib/utils";
 
 export async function reconcileAllInvoices(db = prisma) {
   // Load every order with its line items, invoice, and prior adjustments
@@ -25,7 +26,7 @@ export async function reconcileAllInvoices(db = prisma) {
     }
 
     // Immutable ISSUED invoices: calculate remaining net-balance delta
-    const adjSum = inv.adjustments.reduce((s, a) => s + a.amountCents, 0);
+    const adjSum = sumBy(inv.adjustments, (a) => a.amountCents);
     const delta = canonical.totalCents - (inv.totalCents + adjSum);
     if (delta === 0) continue;
 

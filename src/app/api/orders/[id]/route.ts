@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getOrderDetail } from "@/services/orderQuery";
 import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 
@@ -9,19 +9,7 @@ export async function GET(
 ) {
   try {
     const { id } = await context.params;
-
-    const order = await prisma.order.findUnique({
-      where: { id },
-      include: {
-        items: {
-          include: {
-            product: true,
-          },
-          orderBy: { id: "asc" },
-        },
-        invoice: { include: { adjustments: true } },
-      },
-    });
+    const order = await getOrderDetail(id);
 
     if (!order) {
       return NextResponse.json(
