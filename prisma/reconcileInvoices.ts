@@ -1,14 +1,10 @@
 import { prisma } from "../src/lib/prisma";
 import { calculateCanonicalTotals } from "../src/lib/pricing/canonicalPricing";
 import { sumBy } from "../src/lib/utils";
+import { getAllOrders } from "../src/services/orderQuery";
 
 export async function reconcileAllInvoices() {
-  const orders = await prisma.order.findMany({
-    include: {
-      items: true,
-      invoice: { include: { adjustments: true } },
-    },
-  });
+  const orders = await getAllOrders();
   let updated = 0;
   let adjusted = 0;
 

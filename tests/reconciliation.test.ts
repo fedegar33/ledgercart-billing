@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sumBy } from "@/lib/utils";
 import { buildInvoiceAmounts } from "@/services/invoiceService";
 import { calculateOrderApiTotals } from "@/services/orderPricingService";
+import { getAllOrders } from "@/services/orderQuery";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
 import { reconcileAllInvoices } from "../prisma/reconcileInvoices";
 
@@ -12,9 +13,7 @@ afterAll(() => prisma.$disconnect());
 
 describe("reconciliation", () => {
   it("matches all layers and is idempotent", async () => {
-    const orders = await prisma.order.findMany({
-      include: { items: true, invoice: { include: { adjustments: true } } },
-    });
+    const orders = await getAllOrders();
 
     for (const o of orders) {
       const a = [o.items, o.discountPercent, o.taxRatePercent] as const;
