@@ -1,6 +1,5 @@
 import { FileSpreadsheet } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Card,
   CardContent,
@@ -94,17 +93,12 @@ export function StoredInvoiceCard({
             </div>
 
             {adjustments.length > 0 && (
-              <Alert variant="success">
-                <AlertTitle>
-                  Reconciliation Adjustment: {adjTotal > 0 ? "+" : ""}
-                  {formatCents(adjTotal)} ({adjTotal}c)
-                </AlertTitle>
-                <AlertDescription>
-                  Reconciled Net Total:{" "}
-                  {formatCents(invoice.totalCents + adjTotal)} (
-                  {invoice.totalCents + adjTotal}c)
-                </AlertDescription>
-              </Alert>
+              <div className="success-box">
+                <p>Adjustment: {formatCents(adjTotal)} ({adjTotal}c)</p>
+                <p className="font-semibold">
+                  Reconciled Total: {formatCents(invoice.totalCents + adjTotal)}
+                </p>
+              </div>
             )}
 
             <div className="rounded-lg border bg-muted/35 p-3 text-xs">
