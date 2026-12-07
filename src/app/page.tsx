@@ -7,8 +7,8 @@ import {
   Inbox,
   Layers,
 } from "lucide-react";
-import { prisma } from "@/lib/prisma";
 import { sumBy } from "@/lib/utils";
+import { getAllOrders } from "@/services/orderQuery";
 import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { formatCents, formatDateTime } from "@/lib/formatters/currency";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -32,16 +32,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function OrdersOverviewPage() {
-  const orders = await prisma.order.findMany({
-    include: {
-      items: {
-        include: { product: true },
-        orderBy: { id: "asc" },
-      },
-      invoice: true,
-    },
-    orderBy: { id: "asc" },
-  });
+  const orders = await getAllOrders();
 
   const enrichedOrders = orders.map((order) => ({
     ...order,

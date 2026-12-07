@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getAllOrders } from "@/services/orderQuery";
 import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { createInvoiceForOrder } from "@/services/invoiceService";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
@@ -41,18 +42,7 @@ async function generateNextOrderId(): Promise<string> {
 
 export async function GET() {
   try {
-    const orders = await prisma.order.findMany({
-      include: {
-        items: {
-          include: {
-            product: true,
-          },
-          orderBy: { id: "asc" },
-        },
-        invoice: true,
-      },
-      orderBy: { id: "asc" },
-    });
+    const orders = await getAllOrders();
 
     const payload = orders.map((order) => {
       const totals = calculateOrderApiTotals(
