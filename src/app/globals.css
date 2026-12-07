@@ -91,3 +91,9 @@
     scrollbar-color: oklch(0.82 0.01 260) transparent;
   }
 }
+
+@layer components {
+  .success-box {
+    @apply rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs font-mono text-emerald-950;
+  }
+}
