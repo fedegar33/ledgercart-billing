@@ -94,9 +94,11 @@ export function StoredInvoiceCard({
 
             {adjustments.length > 0 && (
               <div className="success-box">
-                <p>Adjustment: {formatCents(adjTotal)} ({adjTotal}c)</p>
+                <p>
+                  Adjustment: {formatCents(adjTotal)} ({adjTotal}c)
+                </p>
                 <p className="font-semibold">
-                  Reconciled Total: {formatCents(invoice.totalCents + adjTotal)}
+                  Reconcile Total: {formatCents(invoice.totalCents) + adjTotal}
                 </p>
               </div>
             )}

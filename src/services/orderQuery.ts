@@ -5,7 +5,11 @@ const orderInclude = {
     include: { product: true },
     orderBy: { id: "asc" as const },
   },
-  invoice: { include: { adjustments: true } },
+  invoice: {
+    include: {
+      adjustments: true,
+    },
+  },
 };
 
 export function getAllOrders() {

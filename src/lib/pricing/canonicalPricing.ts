@@ -1,4 +1,4 @@
-import { sumBy } from "@/lib/utils";
+import { sumBy } from "../utils";
 
 export interface PricingLineItem {
   unitPriceCents: number;
@@ -8,12 +8,13 @@ export interface PricingLineItem {
 export function calculateCanonicalTotals(
   items: PricingLineItem[],
   discountPercent: number,
-  taxRatePercent: number
+  taxRatePercent: number,
 ) {
   const subtotalCents = sumBy(items, (i) => i.unitPriceCents * i.quantity);
   const discountCents = Math.round((subtotalCents * discountPercent) / 100);
   const netCents = subtotalCents - discountCents;
   const taxCents = Math.round((netCents * taxRatePercent) / 100);
+
   return {
     subtotalCents,
     discountCents,

@@ -1,5 +1,6 @@
-import { prisma } from "@/lib/prisma";
 import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
+import { prisma } from "@/lib/prisma";
+import { sumBy } from "@/lib/utils";
 
 export interface InvoiceLineItem {
   unitPriceCents: number;
@@ -16,7 +17,7 @@ export interface InvoiceAmounts {
 export function buildInvoiceAmounts(
   items: InvoiceLineItem[],
   discountPercent: number,
-  taxRatePercent: number
+  taxRatePercent: number,
 ): InvoiceAmounts {
   return calculateCanonicalTotals(items, discountPercent, taxRatePercent);
 }
@@ -38,7 +39,7 @@ export async function createInvoiceForOrder(orderId: string) {
   const amounts = buildInvoiceAmounts(
     order.items,
     order.discountPercent,
-    order.taxRatePercent
+    order.taxRatePercent,
   );
 
   return prisma.invoice.create({

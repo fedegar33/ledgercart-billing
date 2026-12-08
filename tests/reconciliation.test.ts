@@ -1,4 +1,3 @@
-import { afterAll, describe, expect, it } from "vitest";
 import { calculateCartDisplay } from "@/lib/formatters/cartMath";
 import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
 import { prisma } from "@/lib/prisma";
@@ -7,8 +6,10 @@ import { buildInvoiceAmounts } from "@/services/invoiceService";
 import { calculateOrderApiTotals } from "@/services/orderPricingService";
 import { getAllOrders } from "@/services/orderQuery";
 import { buildOrderWebhookPayload } from "@/webhooks/orderWebhook";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { reconcileAllInvoices } from "../prisma/reconcileInvoices";
 
+beforeAll(() => {});
 afterAll(() => prisma.$disconnect());
 
 describe("reconciliation", () => {
@@ -32,6 +33,9 @@ describe("reconciliation", () => {
       if (o.id === "A05") expect(inv.totalCents).toBe(920);
     }
 
-    expect(await reconcileAllInvoices()).toEqual({ updated: 0, adjusted: 0 });
+    expect(await reconcileAllInvoices()).toEqual({
+      updated: 0,
+      adjusted: 0,
+    });
   });
 });

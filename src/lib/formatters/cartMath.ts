@@ -1,5 +1,8 @@
-import { formatCents } from "@/lib/formatters/currency";
-import { calculateCanonicalTotals, type CanonicalTotals } from "@/lib/pricing/canonicalPricing";
+import {
+  calculateCanonicalTotals,
+  CanonicalTotals,
+} from "../pricing/canonicalPricing";
+import { formatCents } from "./currency";
 
 export interface CartLineItem {
   unitPriceCents: number;
@@ -16,9 +19,13 @@ export interface CartDisplaySummary extends CanonicalTotals {
 export function calculateCartDisplay(
   items: CartLineItem[],
   discountPercent: number,
-  taxRatePercent: number
+  taxRatePercent: number,
 ): CartDisplaySummary {
-  const totals = calculateCanonicalTotals(items, discountPercent, taxRatePercent);
+  const totals = calculateCanonicalTotals(
+    items,
+    discountPercent,
+    taxRatePercent,
+  );
 
   return {
     ...totals,

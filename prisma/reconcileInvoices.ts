@@ -1,7 +1,7 @@
-import { prisma } from "../src/lib/prisma";
-import { calculateCanonicalTotals } from "../src/lib/pricing/canonicalPricing";
-import { sumBy } from "../src/lib/utils";
-import { getAllOrders } from "../src/services/orderQuery";
+import { calculateCanonicalTotals } from "@/lib/pricing/canonicalPricing";
+import { prisma } from "@/lib/prisma";
+import { sumBy } from "@/lib/utils";
+import { getAllOrders } from "@/services/orderQuery";
 
 export async function reconcileAllInvoices() {
   const orders = await getAllOrders();
@@ -15,12 +15,17 @@ export async function reconcileAllInvoices() {
     const can = calculateCanonicalTotals(
       o.items,
       o.discountPercent,
-      o.taxRatePercent
+      o.taxRatePercent,
     );
 
     if (inv.status !== "ISSUED") {
       if (inv.totalCents !== can.totalCents) {
-        await prisma.invoice.update({ where: { id: inv.id }, data: can });
+        await prisma.invoice.update({
+          where: {
+            id: inv.id,
+          },
+          data: can,
+        });
         updated++;
       }
       continue;
@@ -30,17 +35,20 @@ export async function reconcileAllInvoices() {
     const delta = can.totalCents - (inv.totalCents + adj);
     if (delta === 0) continue;
 
-    await prisma.reconciliationAdjustment.create({
+    await prisma.reconciliationAdjustments.create({
       data: {
         invoiceId: inv.id,
         amountCents: delta,
         reason: "Rounding fix",
-        idempotencyKey: `reconcile:${inv.id}`,
+        idempotencyKey: "reconcile" + inv.id,
       },
     });
     adjusted++;
   }
-  return { updated, adjusted };
+  return {
+    updated,
+    adjusted,
+  };
 }
 
 if (!process.env.VITEST) {

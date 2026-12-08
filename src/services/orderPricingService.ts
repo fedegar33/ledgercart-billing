@@ -15,7 +15,7 @@ export interface OrderApiTotals {
 export function calculateOrderApiTotals(
   items: PricingLineItem[],
   discountPercent: number,
-  taxRatePercent: number
+  taxRatePercent: number,
 ): OrderApiTotals {
   return calculateCanonicalTotals(items, discountPercent, taxRatePercent);
 }
